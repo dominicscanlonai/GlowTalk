@@ -36,7 +36,9 @@ else:
         mask = channels[0]
         for channel in channels[1:]:
             mask = ImageChops.lighter(mask, channel)
-        ratio = 1 - mask.histogram()[0] / (ref.width * ref.height)
+        pixel_count = ref.width * ref.height
+        changed_pixels = pixel_count - mask.histogram()[0]
+        ratio = changed_pixels / pixel_count
         print(json.dumps({"changed_fraction": ratio, "mean_channel_error": ImageStat.Stat(diff).mean,
                           "passed": ratio <= a.max_changed}))
         raise SystemExit(0 if ratio <= a.max_changed else 1)
