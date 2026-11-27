@@ -5,7 +5,7 @@ const https = require('node:https');
 const fs = require('node:fs');
 const path = require('node:path');
 
-if (process.platform !== 'darwin' || !process.connected || !process.send ||
+if (!process.connected || !process.send ||
     process.env.NODE_ENV !== 'production' || process.env.MICRO_PORT !== '0' ||
     process.env.MICRO_HOST !== '127.0.0.1') {
   process.exit(1);

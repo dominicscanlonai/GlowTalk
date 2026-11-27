@@ -10,6 +10,7 @@ const tls = require('node:tls');
 
 const micro = path.resolve(__dirname, '../..');
 const node = process.execPath;
+const macOS = process.platform === 'darwin';
 const sandbox = '/usr/bin/sandbox-exec';
 const loopback = '127.0.0.1';
 const profile = `(version 1)
@@ -37,7 +38,11 @@ function bounded(promise, ms, signal) {
 }
 
 function start(profileText, root, executable, args, options) {
-  const proc = spawn(sandbox, ['-p', profileText, '-D', `RUN_DIR=${root}`, executable, ...args], options);
+  const command = macOS ? sandbox : '/usr/bin/python3';
+  const launchArgs = macOS
+    ? ['-p', profileText, '-D', `RUN_DIR=${root}`, executable, ...args]
+    : [path.join(__dirname, 'linux-no-connect.py'), executable, ...args];
+  const proc = spawn(command, launchArgs, options);
   let exited = false;
   let spawnError = false;
   proc.on('error', () => { spawnError = true; });
@@ -115,8 +120,8 @@ async function withIsolatedMicro(callback, record = () => {}, signal) {
   let bootCount = 0;
   let stage = 'prerequisites';
   try {
-    if (process.platform !== 'darwin' || process.version !== 'v22.22.2') {
-      throw new Error('requires macOS and Node v22.22.2');
+    if ((!macOS && process.platform !== 'linux') || process.version !== 'v22.22.2') {
+      throw new Error('requires macOS or Linux and Node v22.22.2');
     }
     signal?.throwIfAborted();
     root = fs.realpathSync(fs.mkdtempSync(path.join(micro, '.wave002-')));
@@ -130,21 +135,42 @@ async function withIsolatedMicro(callback, record = () => {}, signal) {
     const env = { PATH: `${path.dirname(node)}:/usr/bin:/bin`, HOME: home, TMPDIR: tmp, LC_ALL: 'C' };
     const options = { cwd, stdio: 'ignore', env };
 
-    stage = 'offline-npm-ci';
-    await runTool(root, node, [path.join(path.dirname(node), 'npm'), 'ci', '--offline', '--ignore-scripts', '--no-audit', '--no-fund'], {
-      ...options, env: { ...env, NPM_CONFIG_CACHE: path.join(homedir(), '.npm'),
-        NPM_CONFIG_USERCONFIG: path.join(home, 'user.npmrc'), NPM_CONFIG_GLOBALCONFIG: path.join(home, 'global.npmrc'),
-        NPM_CONFIG_LOGS_DIR: tmp, NPM_CONFIG_UPDATE_NOTIFIER: 'false' },
-    }, 60000, signal);
+    stage = 'offline-dependencies';
+    if (macOS) {
+      await runTool(root, node, [path.join(path.dirname(node), 'npm'), 'ci', '--offline', '--ignore-scripts', '--no-audit', '--no-fund'], {
+        ...options, env: { ...env, NPM_CONFIG_CACHE: path.join(homedir(), '.npm'),
+          NPM_CONFIG_USERCONFIG: path.join(home, 'user.npmrc'), NPM_CONFIG_GLOBALCONFIG: path.join(home, 'global.npmrc'),
+          NPM_CONFIG_LOGS_DIR: tmp, NPM_CONFIG_UPDATE_NOTIFIER: 'false' },
+      }, 60000, signal);
+    } else {
+      const dependencies = path.join(micro, 'node_modules');
+      if (!fs.statSync(dependencies).isDirectory()) throw new Error('run npm ci in services/micro');
+      fs.symlinkSync(dependencies, path.join(cwd, 'node_modules'), 'dir');
+      await runTool(root, node, ['-e', `
+        const socket = require('node:net').connect(1, '127.0.0.1');
+        socket.on('error', error => process.exit(error.code === 'EPERM' ? 0 : 1));
+        socket.on('connect', () => process.exit(1));
+      `], options, 5000, signal);
+    }
     record(stage, true);
 
     stage = 'ephemeral-tls-identity';
-    fs.writeFileSync(path.join(cwd, 'tls.cnf'), `[req]\nprompt=no\ndistinguished_name=dn\nx509_extensions=ext\n[dn]\nCN=GlowTalk Wave 002 Micro\n[ext]\nsubjectAltName=IP:${loopback}\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n`, { mode: 0o600 });
-    await runTool(root, '/usr/bin/openssl', ['req', '-new', '-newkey', 'rsa:2048', '-nodes', '-x509', '-days', '1', '-sha256',
-      '-config', 'tls.cnf', '-keyout', 'tls.key', '-out', 'tls.crt'], options, 15000, signal);
+    fs.writeFileSync(path.join(cwd, 'tls.cnf'), `[ext]\nsubjectAltName=IP:${loopback}\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n`, { mode: 0o600 });
+    fs.writeFileSync(path.join(cwd, 'ca.cnf'), '[req]\nprompt=no\ndistinguished_name=dn\nx509_extensions=ext\n[dn]\nCN=GlowTalk local test CA\n[ext]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n', { mode: 0o600 });
+    await runTool(root, '/usr/bin/openssl', ['req', '-new', '-newkey', 'rsa:2048', '-nodes', '-x509',
+      '-days', '1', '-sha256', '-config', 'ca.cnf',
+      '-keyout', 'ca.key', '-out', 'ca.crt'], options, 15000, signal);
+    await runTool(root, '/usr/bin/openssl', ['req', '-new', '-newkey', 'rsa:2048', '-nodes',
+      '-sha256', '-subj', '/CN=GlowTalk local test Micro', '-keyout', 'tls.key', '-out', 'tls.csr'],
+      options, 15000, signal);
+    await runTool(root, '/usr/bin/openssl', ['x509', '-req', '-in', 'tls.csr', '-CA', 'ca.crt',
+      '-CAkey', 'ca.key', '-CAcreateserial', '-days', '1', '-sha256', '-extfile', 'tls.cnf',
+      '-extensions', 'ext', '-out', 'tls.crt'], options, 15000, signal);
+    fs.unlinkSync(path.join(cwd, 'ca.key'));
     const cert = fs.readFileSync(path.join(cwd, 'tls.crt'));
+    const caFile = path.join(cwd, 'ca.crt');
     const fingerprint = new X509Certificate(cert).fingerprint256;
-    const trust = { ca: cert, checkServerIdentity(host, peer) {
+    const trust = { ca: fs.readFileSync(caFile), checkServerIdentity(host, peer) {
       return tls.checkServerIdentity(host, peer) ||
         (peer.fingerprint256 === fingerprint ? undefined : new Error('TLS peer mismatch'));
     } };
@@ -181,7 +207,7 @@ async function withIsolatedMicro(callback, record = () => {}, signal) {
       if (active) throw new Error('an owned child is already active');
       signal?.throwIfAborted();
       const number = ++bootCount;
-      stage = `micro-${number}-sandbox-ready`;
+      stage = `micro-${number}-isolated-listener-ready`;
       const child = start(loopbackProfile, root, node, [path.join(__dirname, 'child.cjs')], {
         cwd, env: childEnv, stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
       });
@@ -213,16 +239,33 @@ async function withIsolatedMicro(callback, record = () => {}, signal) {
 
       stage = `micro-${number}-untrusted-tls-rejected`;
       const rejected = await requestTo(info.port, {}, signal, 'GET', '/health').then(
-        () => false, (error) => error.code === 'DEPTH_ZERO_SELF_SIGNED_CERT',
+        () => false, (error) => error.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
       );
       if (!rejected) throw new Error('unexpected untrusted TLS result');
       record(stage, true);
       stage = 'contract-execution';
-      return (method, endpoint, inputs) => requestTo(info.port, trust, signal, method, endpoint, inputs);
+      const request = (method, endpoint, inputs) => requestTo(info.port, trust, signal, method, endpoint, inputs);
+      const origin = `https://${loopback}:${info.port}`;
+      // Single request to the pinned peer. A redirect is returned to the API as an HTTP error.
+      const fetch = async (url, init) => {
+        const parsed = new URL(url);
+        if (parsed.origin !== origin || init.redirect !== 'error' || init.credentials !== 'omit') {
+          throw new Error('Unexpected compiled-client request target');
+        }
+        const token = init.headers.Authorization?.slice('Bearer '.length);
+        const body = init.body === undefined ? undefined : JSON.parse(init.body);
+        const response = await request(init.method, parsed.pathname + parsed.search, { token, body });
+        return { status: response.status, json: async () => response.data };
+      };
+      return { request, origin, fetch, caFile };
     }
 
     try {
-      await callback({ request: await boot(), restart: async () => { await stop(); return boot(); } });
+      await callback({
+        ...await boot(),
+        restart: async () => { await stop(); return (await boot()).request; },
+        restartTransport: async () => { await stop(); return boot(); },
+      });
     } finally {
       await stop();
     }

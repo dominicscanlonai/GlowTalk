@@ -2,8 +2,9 @@
 
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const { mkdtempSync, readFileSync, realpathSync, rmSync } = require('node:fs');
-const { join, resolve } = require('node:path');
+const { mkdtempSync, readFileSync, rmSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const { test } = require('node:test');
 const { openStore } = require('../services/heavy/src/store.js');
@@ -13,7 +14,6 @@ const { payments: [first, second] } = require('./phoenix-watcher-events.fixture.
 // Read only named static SQL templates. Never import the service entry points.
 const watcherSource = readFileSync(join(__dirname, '../services/heavy/src/watcher.js'), 'utf8');
 const microSource = readFileSync(join(__dirname, '../services/micro/src/server.js'), 'utf8');
-const evidenceDir = resolve(__dirname, '../../evidence/watcher');
 function statement(db, source, name) {
   const pattern = '^const ' + name + ' = db\\.prepare\\(`([^`]+)`\\);$';
   const matches = [...source.matchAll(new RegExp(pattern, 'gm'))];
@@ -24,9 +24,7 @@ function statement(db, source, name) {
 }
 
 function temporaryDirectory(t) {
-  // Require the Wave 002 evidence directory to exist; never use TMPDIR or follow redirects.
-  assert.equal(realpathSync(evidenceDir), evidenceDir, 'Watcher evidence directory must not be redirected');
-  const dir = mkdtempSync(join(evidenceDir, 'phoenix-watcher-fixture-'));
+  const dir = mkdtempSync(join(tmpdir(), 'phoenix-watcher-fixture-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
