@@ -224,7 +224,8 @@ def exercise(services, admin, guard):
 
     guard()
     cid = request(micro, '/conversation/create', expected=201, token=a_token,
-                  payload={'type': 'direct', 'title': 'Phoenix test', 'createdByUserId': alice})['conversation']['publicId']
+                  payload={'type': 'direct', 'title': 'Phoenix test', 'createdByUserId': alice,
+                           'recipientUserPublicId': bob})['conversation']['publicId']
     for sender, receiver, send_token, receive_token in ((alice, bob, a_token, b_token),
                                                        (bob, alice, b_token, a_token)):
         guard()

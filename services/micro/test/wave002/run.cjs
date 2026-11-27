@@ -10,7 +10,8 @@ const uuid = (value) => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[
 const token = (value) => typeof value === 'string' && value.length > 20;
 const authResponse = (data, account, publicId = data.user?.publicId) => uuid(publicId) &&
   data.user?.publicId === publicId && data.user.username === account.username &&
-  token(data.accessToken) && token(data.refreshToken) && !('password' in data.user) && !('passwordHash' in data.user);
+  token(data.accessToken) && token(data.refreshToken) && !('password' in data.user) && !('passwordHash' in data.user) &&
+  (!data.authSession || (!('refreshTokenHash' in data.authSession) && !('refresh_token_hash' in data.authSession)));
 const healthy = (data) => data.service === 'glowtalk-micro' && data.node === 'micro' &&
   data.db?.connected === true && data.db.tableCount > 0 && data.security?.jwtConfigured === true &&
   data.security.internalServiceTokenConfigured === false && data.security.devAuthFallbackEnabled === false &&
@@ -22,7 +23,7 @@ function makePlan() {
   const steps = [];
   let request;
   let a, b, c, session, contactRequest, group, invite, message, reply, attachment;
-  let hiddenInboxMessage, visibleInboxMessage;
+  let hiddenInboxMessage, visibleInboxMessage, direct, directMessage;
   const alice = account('alice'), bob = account('bob'), casey = account('casey');
   const groupName = 'Synthetic group';
   const originalBody = 'Synthetic group message';
@@ -168,12 +169,33 @@ function makePlan() {
     (d) => d.metadataOnly === true && d.history?.length === 1 && d.history[0].fromStatus === 'metadata_only' &&
       d.history[0].toStatus === 'pending_upload');
 
+  const openDirect = (creator, peer, actor) => post('/conversation/create', {
+    type: 'direct', createdByUserId: creator.user.publicId, recipientUserPublicId: peer.user.publicId,
+  }, actor);
+  check('direct-create-requires-auth', 401, () => openDirect(a, b), (d) => typeof d.error === 'string');
+  check('direct-create-own-conversation', 201, () => openDirect(a, b, a),
+    (d) => d.created === true && uuid(d.conversation?.publicId), (d) => { direct = d.conversation; });
+  check('direct-create-reuses-pair', 200, () => openDirect(b, a, b),
+    (d) => d.created === false && d.conversation?.publicId === direct.publicId);
+  check('direct-history-requires-membership', 403, () => get(`/conversation/${direct.publicId}/messages`, c),
+    (d) => d.error === 'Conversation access denied');
+  check('direct-send-member-to-member', 201, () => post('/message/send', {
+    conversationId: direct.publicId, sender: a.user.publicId, recipient: b.user.publicId, body: 'Synthetic direct text',
+  }, a), (d) => uuid(d.message?.publicId), (d) => { directMessage = d.message; });
+  check('direct-sender-sees-outgoing-history', 200, () => get(`/conversation/${direct.publicId}/messages?limit=1`, a),
+    (d) => d.messages?.length === 1 && d.messages[0].publicId === directMessage.publicId &&
+      d.messages[0].sender === a.user.publicId);
+  check('direct-history-cursor-exclusive', 200, () => get(`/conversation/${direct.publicId}/messages?sinceId=${directMessage.id}&limit=1`, b),
+    (d) => d.messages?.length === 0);
+
   steps.push({ id: 'restart-owned-micro', restart: true });
   check('restart-micro-health', 200, () => get('/health'), healthy);
   check('restart-login-persisted-user', 200, () => post('/auth/login', login(bob)),
     (d) => authResponse(d, bob, b.user.publicId), (d) => { b = d; });
   check('restart-contact-persisted', 200, () => get(`/contacts/${b.user.publicId}`, a),
     (d) => d.contact?.contactUserPublicId === b.user.publicId && d.contact.nickname === 'Synthetic contact');
+  check('restart-direct-history-persisted', 200, () => get(`/conversation/${direct.publicId}/messages`, b),
+    (d) => d.messages?.some((m) => m.publicId === directMessage.publicId && m.body === 'Synthetic direct text'));
   check('restart-group-membership-persisted', 200, () => get(`/groups/${group.publicId}/members`, b),
     (d) => hasId(d.members, 'userPublicId', a.user.publicId) && d.viewerMembership?.userPublicId === b.user.publicId);
   check('restart-messages-persisted', 200, () => get(`/groups/${group.publicId}/messages`, b),

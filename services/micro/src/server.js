@@ -92,6 +92,7 @@ const refreshTokenExpiresDays = Number(process.env.REFRESH_TOKEN_EXPIRES_DAYS ||
 const defaultJwtSecret = 'dev-only-change-me';
 const isProduction = process.env.NODE_ENV === 'production';
 const internalServiceToken = process.env.INTERNAL_SERVICE_TOKEN || (!isProduction ? 'dev-internal-token-change-me' : null);
+const legacyConversationInternalAccess = Boolean(process.env.INTERNAL_SERVICE_TOKEN);
 const configuredJwtSecret = process.env.JWT_SECRET || (!isProduction ? defaultJwtSecret : null);
 const platformTreasuryWallet = process.env.PLATFORM_TREASURY_WALLET || null;
 const secureMessageSenderFeeUsd = process.env.SECURE_MESSAGE_SENDER_FEE_USD || '0.05';
@@ -474,12 +475,13 @@ function sanitizeUser(user) {
 
 function normalizeAuthSessionRow(row) {
   if (!row) return null;
+  const publicFields = { ...row };
+  delete publicFields.refresh_token_hash;
   return {
-    ...row,
+    ...publicFields,
     publicId: row.public_id,
     userPublicId: row.user_public_id,
     devicePublicId: row.device_public_id,
-    refreshTokenHash: row.refresh_token_hash,
     createdAt: row.created_at,
     expiresAt: row.expires_at,
     revokedAt: row.revoked_at
@@ -1325,7 +1327,8 @@ const deviceRotateSchema = z.object({
 const conversationCreateSchema = z.object({
   type: z.enum(CONVERSATION_TYPES),
   title: z.string().optional().nullable(),
-  createdByUserId: z.string().min(1)
+  createdByUserId: z.string().min(1),
+  recipientUserPublicId: z.string().uuid().optional()
 });
 const conversationMemberAddSchema = z.object({
   userId: z.string().min(1),
@@ -1343,6 +1346,10 @@ const conversationListQuerySchema = z.object({
 });
 const conversationPublicIdSchema = z.object({
   publicId: z.string().uuid()
+});
+const directMessagePageSchema = z.object({
+  sinceId: z.string().regex(/^\d+$/).pipe(z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER)).optional().transform((value) => value ?? 0),
+  limit: z.string().regex(/^\d+$/).pipe(z.coerce.number().int().min(1).max(200)).optional().transform((value) => value ?? 50)
 });
 const conversationReadSchema = z.object({
   lastReadMessagePublicId: z.string().uuid().optional().nullable()
@@ -2084,7 +2091,21 @@ const findMessageReactionByMessageAndUser = db.prepare(`
 `);
 const pollMessages = db.prepare(`
   SELECT m.* FROM messages AS m
-  WHERE m.recipient = ? AND m.id > ?
+  WHERE m.recipient IN (?, ?) AND m.id > ?
+    AND NOT EXISTS (
+      SELECT 1 FROM message_user_state AS state
+      WHERE state.message_public_id = m.public_id
+        AND state.user_public_id = ? AND state.deleted_for_me <> 0
+    )
+  ORDER BY m.id ASC
+  LIMIT ?
+`);
+const listDirectMessagePage = db.prepare(`
+  SELECT m.* FROM messages AS m
+  WHERE m.conversation_public_id = ? AND m.id > ?
+    AND ((m.sender = ? AND m.recipient = ?) OR (m.sender = ? AND m.recipient = ?))
+    AND m.encryption_mode = 'plaintext' AND m.message_type = 'text' AND m.secure_mode IS NULL
+    AND COALESCE(m.deleted_for_everyone, 0) = 0
     AND NOT EXISTS (
       SELECT 1 FROM message_user_state AS state
       WHERE state.message_public_id = m.public_id
@@ -6015,17 +6036,65 @@ app.post('/device/:publicId/rotate-keys-sim', optionalAuth, (req, res) => {
   return res.json({ ok: true, oldDevicePublicId: req.params.publicId, newDevicePublicId: newPublicId, oldDevice: normalizeDeviceRow(findDeviceByPublicId.get(req.params.publicId)), newDevice: normalizeDeviceRow(findDeviceByPublicId.get(newPublicId)), authMode: access.mode, lifecycle: 'legacy_simulation_route' });
 });
 
-app.post('/conversation/create', (req, res) => {
+app.post('/conversation/create', optionalAuth, (req, res) => {
   const parsed = conversationCreateSchema.safeParse(req.body || {});
   if (!parsed.success) return res.status(400).json({ ok: false, error: 'Invalid conversation payload', issues: parsed.error.flatten() });
   const data = parsed.data;
+  const creatorId = resolveUserPublicId(data.createdByUserId);
+  const access = assertUserScopedAccess(req, creatorId, {
+    allowInternalService: legacyConversationInternalAccess, allowDevFallback: false, label: 'conversation creation'
+  });
+  if (!access.ok) return res.status(access.status).json({ ok: false, error: access.error });
+  if (!creatorId) return res.status(400).json({ ok: false, error: 'Conversation creator must be a registered user' });
+  if (data.recipientUserPublicId) {
+    if (data.type !== 'direct' || data.recipientUserPublicId === creatorId) {
+      return res.status(400).json({ ok: false, error: 'Ordinary direct conversations require a different recipient' });
+    }
+    const recipient = normalizeUserRow(findUserByPublicId.get(data.recipientUserPublicId));
+    if (!recipient || recipient.status !== 'active' || recipient.disabledAt) {
+      return res.status(404).json({ ok: false, error: 'Conversation recipient is unavailable' });
+    }
+    const canInteract = assertCanInteract(creatorId, recipient.publicId, 'Conversation creation');
+    if (!canInteract.ok) return res.status(canInteract.status).json({ ok: false, error: canInteract.error });
+    let result;
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const existing = listConversationsByUserId.all(creatorId).map(normalizeConversationRow)
+        .find((conversation) => {
+          if (conversation.type !== 'direct') return false;
+          const participants = getUniqueConversationUsers(conversation.publicId, { activeOnly: false });
+          return participants.length === 2
+            && getActiveConversationMembership(conversation.publicId, creatorId)
+            && getActiveConversationMembership(conversation.publicId, recipient.publicId);
+        });
+      if (!existing) {
+        const publicId = uuidv4();
+        insertConversation.run(publicId, 'direct', data.title || null, creatorId);
+        insertConversationMember.run(uuidv4(), publicId, creatorId, `direct-member:${creatorId}`, 'owner', 'active');
+        insertConversationMember.run(uuidv4(), publicId, recipient.publicId, `direct-member:${recipient.publicId}`, 'member', 'active');
+        result = normalizeConversationRow(findConversationByPublicId.get(publicId));
+      }
+      result = { ok: true, created: !existing, conversation: existing || result };
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+    return res.status(result.created ? 201 : 200).json(result);
+  }
   const publicId = uuidv4();
-  insertConversation.run(publicId, data.type, data.title || null, data.createdByUserId);
-  return res.status(201).json({ ok: true, conversation: normalizeConversationRow(findConversationByPublicId.get(publicId)) });
+  insertConversation.run(publicId, data.type, data.title || null, creatorId);
+  return res.status(201).json({ ok: true, created: true, conversation: normalizeConversationRow(findConversationByPublicId.get(publicId)) });
 });
 
-app.get('/conversation/user/:userId', (req, res) => {
-  const conversations = listConversationsByUserId.all(req.params.userId).map(normalizeConversationRow);
+app.get('/conversation/user/:userId', optionalAuth, (req, res) => {
+  const userId = resolveUserPublicId(req.params.userId);
+  const access = assertUserScopedAccess(req, userId, {
+    allowInternalService: legacyConversationInternalAccess, allowDevFallback: false, label: 'conversation listing'
+  });
+  if (!access.ok) return res.status(access.status).json({ ok: false, error: access.error });
+  const conversations = userId ? listConversationsByUserId.all(userId).map(normalizeConversationRow)
+    .filter((conversation) => getActiveConversationMembership(conversation.publicId, userId)) : [];
   return res.json({ ok: true, conversations });
 });
 
@@ -6108,6 +6177,25 @@ app.get('/conversation/:publicId', requireAuth, (req, res) => {
   });
 });
 
+app.get('/conversation/:publicId/messages', requireAuth, (req, res) => {
+  const params = conversationPublicIdSchema.safeParse(req.params || {});
+  const query = directMessagePageSchema.safeParse(req.query || {});
+  if (!params.success || !query.success) return res.status(400).json({ ok: false, error: 'Invalid direct message page request' });
+  const userId = req.authUser.publicId;
+  const access = assertConversationAccess(params.data.publicId, userId);
+  if (!access.ok) return res.status(access.status).json({ ok: false, error: access.error });
+  const participants = getUniqueConversationUsers(access.conversation.publicId, { activeOnly: false });
+  if (access.group || access.conversation.type !== 'direct' || participants.length !== 2 ||
+      participants.some((member) => !getActiveConversationMembership(access.conversation.publicId, member.userId))) {
+    return res.status(409).json({ ok: false, error: 'Ordinary direct message history requires two active participants' });
+  }
+  const peerId = participants.find((member) => member.userId !== userId).userId;
+  const { sinceId, limit } = query.data;
+  const messages = listDirectMessagePage.all(params.data.publicId, sinceId, userId, peerId, peerId, userId, userId, limit)
+    .map((message) => toMessageReadView(message, userId));
+  return res.json({ ok: true, messages });
+});
+
 app.post('/conversation/:publicId/read', requireAuth, (req, res) => {
   const parsedParams = conversationPublicIdSchema.safeParse(req.params || {});
   if (!parsedParams.success) return res.status(400).json({ ok: false, error: 'Invalid conversation reference', issues: parsedParams.error.flatten() });
@@ -6144,14 +6232,26 @@ for (const [action, patch] of [
   });
 }
 
-app.post('/conversation/:publicId/member/add', (req, res) => {
+app.post('/conversation/:publicId/member/add', optionalAuth, (req, res) => {
+  const auth = assertProtectedReadAccess(req, { allowInternalService: legacyConversationInternalAccess, allowDevFallback: false, label: 'conversation membership' });
+  if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error });
   const conversation = normalizeConversationRow(findConversationByPublicId.get(req.params.publicId));
   if (!conversation) return res.status(404).json({ ok: false, error: 'Conversation not found' });
+  const access = assertUserScopedAccess(req, resolveUserPublicId(conversation.createdByUserId), {
+    allowInternalService: legacyConversationInternalAccess, allowDevFallback: false, label: 'conversation membership'
+  });
+  if (!access.ok) return res.status(access.status).json({ ok: false, error: access.error });
   if (normalizeGroupRow(findGroupByConversationPublicId.get(conversation.publicId))) {
     return res.status(409).json({ ok: false, error: 'Group-backed conversations are synchronized through group membership APIs' });
   }
   const parsed = conversationMemberAddSchema.safeParse(req.body || {});
   if (!parsed.success) return res.status(400).json({ ok: false, error: 'Invalid conversation member payload', issues: parsed.error.flatten() });
+  if (conversation.type === 'direct' || conversation.type === 'secure_direct') {
+    const participants = new Set(getUniqueConversationUsers(conversation.publicId, { activeOnly: false }).map((member) => member.userId));
+    participants.add(resolveUserPublicId(conversation.createdByUserId));
+    participants.add(parsed.data.userId);
+    if (participants.size > 2) return res.status(409).json({ ok: false, error: 'Direct conversation participants cannot be replaced or expanded' });
+  }
   const deviceCheck = assertTrustedDevice(parsed.data.devicePublicId, parsed.data.userId);
   if (deviceCheck.error) return res.status(400).json({ ok: false, error: deviceCheck.error });
   const existing = normalizeConversationMemberRow(findConversationMemberLatest.get(req.params.publicId, parsed.data.userId, parsed.data.devicePublicId));
@@ -6166,14 +6266,23 @@ app.post('/conversation/:publicId/member/add', (req, res) => {
   return res.status(201).json({ ok: true, created: true, member: normalizeConversationMemberRow(findConversationMemberLatest.get(req.params.publicId, parsed.data.userId, parsed.data.devicePublicId)), conversation: normalizeConversationRow(findConversationByPublicId.get(req.params.publicId)) });
 });
 
-app.post('/conversation/:publicId/member/remove', (req, res) => {
+app.post('/conversation/:publicId/member/remove', optionalAuth, (req, res) => {
+  const auth = assertProtectedReadAccess(req, { allowInternalService: legacyConversationInternalAccess, allowDevFallback: false, label: 'conversation membership' });
+  if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error });
   const conversation = normalizeConversationRow(findConversationByPublicId.get(req.params.publicId));
   if (!conversation) return res.status(404).json({ ok: false, error: 'Conversation not found' });
+  const access = assertUserScopedAccess(req, resolveUserPublicId(conversation.createdByUserId), {
+    allowInternalService: legacyConversationInternalAccess, allowDevFallback: false, label: 'conversation membership'
+  });
+  if (!access.ok) return res.status(access.status).json({ ok: false, error: access.error });
   if (normalizeGroupRow(findGroupByConversationPublicId.get(conversation.publicId))) {
     return res.status(409).json({ ok: false, error: 'Group-backed conversations are synchronized through group membership APIs' });
   }
   const parsed = conversationMemberRemoveSchema.safeParse(req.body || {});
   if (!parsed.success) return res.status(400).json({ ok: false, error: 'Invalid conversation member removal payload', issues: parsed.error.flatten() });
+  if (parsed.data.devicePublicId.startsWith('direct-member:')) {
+    return res.status(409).json({ ok: false, error: 'Ordinary direct conversation members cannot be removed through device membership' });
+  }
   const member = normalizeConversationMemberRow(findConversationMemberLatest.get(req.params.publicId, parsed.data.userId, parsed.data.devicePublicId));
   if (!member) return res.status(404).json({ ok: false, error: 'Conversation member not found' });
   removeConversationMember.run(member.publicId);
@@ -6371,11 +6480,22 @@ app.post('/message/send', requireAuth, messageSendLimiter, (req, res) => {
   const parsed = messageSendSchema.safeParse(req.body || {});
   if (!parsed.success) return res.status(400).json({ ok: false, error: 'Invalid message payload', issues: parsed.error.flatten() });
   const data = parsed.data;
-  const blockCheck = assertCanInteract(data.sender, data.recipient, 'Message send');
-  if (!blockCheck.ok) return res.status(blockCheck.status).json({ ok: false, error: blockCheck.error });
-  if (req.authUser && req.authUser.publicId !== data.sender && req.authUser.username !== data.sender) {
+  const senderId = req.authUser.publicId;
+  if (senderId !== data.sender && req.authUser.username !== data.sender) {
     return res.status(403).json({ ok: false, error: 'Authenticated sender mismatch for message send' });
   }
+  const recipientId = resolveUserPublicId(data.recipient);
+  if (!recipientId || recipientId === senderId) return res.status(400).json({ ok: false, error: 'A different registered recipient is required' });
+  const senderAccess = assertConversationAccess(data.conversationId, senderId);
+  if (!senderAccess.ok) return res.status(senderAccess.status).json({ ok: false, error: senderAccess.error });
+  const recipientAccess = assertConversationAccess(data.conversationId, recipientId);
+  if (!recipientAccess.ok) return res.status(403).json({ ok: false, error: 'Message recipient is not an active conversation participant' });
+  if ((senderAccess.conversation.type === 'direct' || senderAccess.conversation.type === 'secure_direct')
+      && getUniqueConversationUsers(data.conversationId, { activeOnly: false }).length !== 2) {
+    return res.status(409).json({ ok: false, error: 'Direct messaging requires exactly two participants' });
+  }
+  const blockCheck = assertCanInteract(senderId, recipientId, 'Message send');
+  if (!blockCheck.ok) return res.status(blockCheck.status).json({ ok: false, error: blockCheck.error });
   if (data.replyToMessagePublicId && data.conversationId) {
     const replyTarget = assertReplyTargetAccess(data.replyToMessagePublicId, data.conversationId, req.authUser.publicId);
     if (!replyTarget.ok) return res.status(replyTarget.status || 400).json({ ok: false, error: replyTarget.error });
@@ -6385,9 +6505,9 @@ app.post('/message/send', requireAuth, messageSendLimiter, (req, res) => {
     publicId,
     data.conversationId,
     data.conversationId,
-    data.sender,
+    senderId,
     null,
-    data.recipient,
+    recipientId,
     null,
     data.body,
     data.messageType,
@@ -6901,19 +7021,18 @@ app.get('/subscription/:userId/status', optionalAuth, (req, res) => {
 
 app.get('/message/poll', requireAuth, (req, res) => {
   const recipient = req.query.recipient;
-  const sinceId = Number(req.query.sinceId || 0);
-  const limit = Math.min(Number(req.query.limit || 50), 200);
   if (!recipient) return res.status(400).json({ ok: false, error: 'recipient is required' });
-  const allowedRecipients = new Set([req.authUser.publicId, req.authUser.username].filter(Boolean));
-  if (!allowedRecipients.has(String(recipient))) {
+  const { publicId, username } = req.authUser;
+  if (recipient !== publicId && recipient !== username) {
     return res.status(403).json({ ok: false, error: 'Message poll access denied for this recipient' });
   }
+  const page = directMessagePageSchema.safeParse(req.query || {});
+  if (!page.success) return res.status(400).json({ ok: false, error: 'Invalid message page request' });
+  const { sinceId, limit } = page.data;
   // Hide rows before paging so a deleted-for-me item cannot stall the client's cursor.
-  const messages = pollMessages.all(recipient, sinceId, req.authUser.publicId, limit)
-    .filter((row) => messageIncludesUser(row, req.authUser.publicId))
-    .map(normalizeMessageRow)
-    .filter((message) => isVisibleMessageForUser(message, req.authUser.publicId))
-    .map((message) => toMessageReadView(message, req.authUser.publicId));
+  const messages = pollMessages.all(publicId, recipient, sinceId, publicId, limit)
+    .filter((row) => messageIncludesUser(row, publicId))
+    .map((message) => toMessageReadView(message, publicId));
   return res.json({ ok: true, messages });
 });
 

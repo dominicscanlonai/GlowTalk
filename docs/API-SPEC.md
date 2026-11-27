@@ -133,12 +133,14 @@ Rules:
 - message send is rejected when either user has blocked the other via `blocked_users`
 - Micro applies the shared interaction guard via reusable block helpers (`hasBlocked`, `hasEitherBlocked`, `assertCanInteract`)
 - sender must match the authenticated JWT user
+- sender and recipient must both be active members of the existing conversation
+- direct conversations require exactly two participants
 - route is rate-limited with configurable env vars
 
 Request body:
 ```json
 {
-  "conversationId": "conv-001",
+  "conversationId": "conversation-public-uuid",
   "sender": "alice",
   "recipient": "bob",
   "body": "Hello",
@@ -334,6 +336,11 @@ Fields:
 - `type`
 - `title`
 - `createdByUserId`
+- `recipientUserPublicId` for ordinary direct conversations
+
+Use the authenticated creator's ID. The trusted internal service may provision for a registered creator. For an ordinary direct conversation, send a different registered user's public ID as `recipientUserPublicId`. Micro checks blocking and creates both memberships atomically. If the pair already shares an active direct conversation, it returns that conversation.
+
+The result is `{ ok, created, conversation }` with HTTP 201 for creation and HTTP 200 for reuse. The legacy device-membership setup flow omits the recipient.
 
 Allowed `type`:
 - `direct`
@@ -388,7 +395,11 @@ Detail metadata includes:
 - `isArchived`
 
 ### `GET /conversation/user/:userId`
-Legacy membership list route retained for older flows. New UX list reads should prefer `GET /conversations`.
+Legacy active membership list for the authenticated user or trusted internal service. New UX list reads should prefer `GET /conversations`.
+
+### `GET /conversation/:publicId/messages`
+
+Returns `{ ok, messages }` for an active member of an ordinary direct conversation. It includes visible incoming and outgoing plaintext text messages exchanged by the pair in ascending ID order. Use the largest returned ID as the next exclusive `sinceId` cursor. Defaults are `sinceId=0` and `limit=50`. The maximum limit is 200.
 
 ### `GET /search/conversations`
 Returns the authenticated user's searchable conversation list.
@@ -534,6 +545,8 @@ Rules:
 ### `POST /conversation/:publicId/member/add`
 Adds or re-activates a user/device membership.
 
+Requires the authenticated conversation creator or trusted internal service. Existing direct conversations cannot admit a third user. Group-backed membership uses the group APIs.
+
 Fields:
 - `userId`
 - `devicePublicId`
@@ -552,6 +565,8 @@ Allowed `status`:
 
 ### `POST /conversation/:publicId/member/remove`
 Marks a user/device membership as removed.
+
+Requires the authenticated conversation creator or trusted internal service. Accounts added through ordinary direct creation are independent of device membership.
 
 ### `POST /secure-session/create`
 Creates a legacy-compatible secure conversation session bound to explicit devices and conversation membership.
