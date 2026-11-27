@@ -1,6 +1,26 @@
-# GlowTalk
+<h1 align="center">GlowTalk</h1>
 
-GlowTalk is a messaging application under reconstruction, with a React Native mobile client, Node.js/SQLite services, a CLI and an administrative dashboard.
+<p align="center"><strong>A conversation-first messaging app under reconstruction.</strong><br>React Native mobile · Node.js and SQLite · Project Phoenix</p>
+
+<p align="center">
+  <img alt="Project: Phoenix" src="https://img.shields.io/badge/Project-Phoenix-087F5B?style=for-the-badge">
+  <img alt="Focus: Mobile messaging" src="https://img.shields.io/badge/Focus-Mobile%20messaging-128C7E?style=for-the-badge">
+  <img alt="Status: In development" src="https://img.shields.io/badge/Status-In%20development-374151?style=for-the-badge">
+</p>
+
+<p align="center"><a href="#project-phoenix">Project status</a> · <a href="#design-preservation">Design</a> · <a href="#development">Development</a></p>
+
+> [!IMPORTANT]
+> **Experimental.** This repository is not a downloadable release. Native Android acceptance, production end-to-end encryption, and live Stellar operation have not been verified.
+
+## At a glance
+
+| Area | Direction |
+|---|---|
+| Chats | Put the conversation list, message previews, and chat threads first. |
+| Visual identity | Use green accents and simple, familiar messaging cues on GitHub. Preserve GlowTalk’s own artwork and in-app design. |
+| Next milestone | Sign in on two independent native app instances and exchange ordinary messages against an isolated backend. |
+| Engineering | Preserve the recovered React Native client, Node.js/SQLite services, CLI, and administrative dashboard. |
 
 ## Project Phoenix
 
