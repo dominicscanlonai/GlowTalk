@@ -1,0 +1,27 @@
+{
+  "description": "Constructed local SQLite test records, not captured network events. Endpoints and transaction identifiers are intentionally invalid for any network.",
+  "payments": [
+    {
+      "id": "fixture-op-001",
+      "type": "payment",
+      "paging_token": "fixture-cursor-001",
+      "transaction_hash": "fixture-tx-shared",
+      "from": "fixture-actor-alpha",
+      "to": "fixture-actor-beta",
+      "amount": "1.2500000",
+      "asset_type": "credit_alphanum4",
+      "asset_code": "FAKE"
+    },
+    {
+      "id": "fixture-op-002",
+      "type": "payment",
+      "paging_token": "fixture-cursor-002",
+      "transaction_hash": "fixture-tx-shared",
+      "from": "fixture-actor-alpha",
+      "to": "fixture-actor-gamma",
+      "amount": "2.5000000",
+      "asset_type": "credit_alphanum4",
+      "asset_code": "FAKE"
+    }
+  ]
+}

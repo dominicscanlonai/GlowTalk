@@ -1,0 +1,8 @@
+.glowtalk-cli-session.json
+
+# Local treasury signer secret/session files
+.env
+*.secret
+*.key
+.glowtalk-cli-*.json
+!.env.treasury.example

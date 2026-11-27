@@ -34,4 +34,10 @@ Retain the original GlowTalk visual identity, existing fourteen-screen interface
 
 See [AGENTS.md](AGENTS.md) for engineering and publication rules. This repository is public. Only reviewed, publication-safe project material belongs here. Never commit credentials, private keys, personal data, recovered databases or recovery archives.
 
-The complete recovered application source has not yet been imported. This initial documentation is not a release or a working build.
+The audited source snapshot is available for development. Start with the [Codex handover](docs/phoenix/CODEX-HANDOVER.md). This is not a release.
+
+## Historical screenshot gallery
+
+<img src="docs/design/gallery/historical-splash.png" alt="Recovered GlowTalk splash screen" width="230">
+
+Historical device capture, cropped to remove system chrome. It is not evidence of a fresh build or verified encryption. See the [asset inventory](docs/design/ASSET-INVENTORY.md).
