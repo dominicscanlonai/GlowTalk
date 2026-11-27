@@ -49,7 +49,35 @@ These are reference palette values, not a claim that current code implements the
 
 [Design Ready Brief](docs/design/DESIGN-READY-BRIEF.md) · [Implementation standard](docs/design/IMPLEMENTATION-STANDARD.md) · [Asset inventory](docs/design/ASSET-INVENTORY.md) · [Preservation policy](docs/design/PRESERVATION.md)
 
-The 15 original visual boards await binary import into docs/design/reference-v1/. No substitute logo is displayed while the exact owner-approved artwork is awaiting import. Do not confuse concept artwork with runtime evidence.
+Select a board for its full-resolution original. These are design references, not runtime evidence.
+
+<table>
+<tr>
+<td align="center" width="33%"><a href="docs/design/reference-v1/01-designer-ready-overview.png?raw=true"><img src="docs/design/reference-v1/01-designer-ready-overview.png" alt="Designer Ready Overview" width="300"><br>01 Designer Ready Overview</a></td>
+<td align="center" width="33%"><a href="docs/design/reference-v1/02-designer-ready-components.png?raw=true"><img src="docs/design/reference-v1/02-designer-ready-components.png" alt="Designer Ready Components" width="300"><br>02 Designer Ready Components</a></td>
+<td align="center" width="33%"><a href="docs/design/reference-v1/03-brand-design-dna.png?raw=true"><img src="docs/design/reference-v1/03-brand-design-dna.png" alt="Brand Design Dna" width="300"><br>03 Brand Design Dna</a></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="docs/design/reference-v1/04-system-overview.png?raw=true"><img src="docs/design/reference-v1/04-system-overview.png" alt="System Overview" width="300"><br>04 System Overview</a></td>
+<td align="center" width="33%"><a href="docs/design/reference-v1/05-colour-system.png?raw=true"><img src="docs/design/reference-v1/05-colour-system.png" alt="Colour System" width="300"><br>05 Colour System</a></td>
+<td align="center" width="33%"><a href="docs/design/reference-v1/06-colour-system-alternate.png?raw=true"><img src="docs/design/reference-v1/06-colour-system-alternate.png" alt="Colour System Alternate" width="300"><br>06 Colour System Alternate</a></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="docs/design/reference-v1/07-typography-system.png?raw=true"><img src="docs/design/reference-v1/07-typography-system.png" alt="Typography System" width="300"><br>07 Typography System</a></td>
+<td align="center" width="33%"><a href="docs/design/reference-v1/08-layout-system.png?raw=true"><img src="docs/design/reference-v1/08-layout-system.png" alt="Layout System" width="300"><br>08 Layout System</a></td>
+<td align="center" width="33%"><a href="docs/design/reference-v1/09-component-system.png?raw=true"><img src="docs/design/reference-v1/09-component-system.png" alt="Component System" width="300"><br>09 Component System</a></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="docs/design/reference-v1/10-iconography-effects.png?raw=true"><img src="docs/design/reference-v1/10-iconography-effects.png" alt="Iconography Effects" width="300"><br>10 Iconography Effects</a></td>
+<td align="center" width="33%"><a href="docs/design/reference-v1/11-messaging-suite.png?raw=true"><img src="docs/design/reference-v1/11-messaging-suite.png" alt="Messaging Suite" width="300"><br>11 Messaging Suite</a></td>
+<td align="center" width="33%"><a href="docs/design/reference-v1/12-trust-finance-suite.png?raw=true"><img src="docs/design/reference-v1/12-trust-finance-suite.png" alt="Trust Finance Suite" width="300"><br>12 Trust Finance Suite</a></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="docs/design/reference-v1/13-trust-finance-alternate.png?raw=true"><img src="docs/design/reference-v1/13-trust-finance-alternate.png" alt="Trust Finance Alternate" width="300"><br>13 Trust Finance Alternate</a></td>
+<td align="center" width="33%"><a href="docs/design/reference-v1/14-master-reference-board.png?raw=true"><img src="docs/design/reference-v1/14-master-reference-board.png" alt="Master Reference Board" width="300"><br>14 Master Reference Board</a></td>
+<td align="center" width="33%"><a href="docs/design/reference-v1/15-consolidated-design-authority.png?raw=true"><img src="docs/design/reference-v1/15-consolidated-design-authority.png" alt="Consolidated Design Authority" width="300"><br>15 Consolidated Design Authority</a></td>
+</tr>
+</table>
 
 ## Application experience
 

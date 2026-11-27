@@ -11,7 +11,7 @@
 
 ## Required design reference
 
-Hermes and Codex must read [Design Ready Brief v1.0](docs/design/DESIGN-READY-BRIEF.md) before any UI work. Consult all available owner-supplied boards in docs/design/reference-v1/ after import; if absent, record the blocker. Preserve original recovered assets and reconcile conflicting design variants explicitly. Never treat reference mockups as evidence of verified security or wallet functionality.
+Hermes and Codex must read [Design Ready Brief v1.0](docs/design/DESIGN-READY-BRIEF.md) before any UI work. Consult all 15 original [reference boards](docs/design/reference-v1/) and follow the [visual fidelity SOP](docs/design/VISUAL-FIDELITY-SOP.md). Preserve original recovered assets and reconcile conflicting design variants explicitly. Never treat reference mockups as evidence of verified security or wallet functionality.
 
 Read [Implementation Standard v1.0](docs/design/IMPLEMENTATION-STANDARD.md) before UI changes. It governs shared tokens, component reuse, accessibility, visual regression, design reconciliation and feature truthfulness. The existing recovered design is the implementation baseline; the owner boards are the target visual direction. Record differences rather than silently changing branding.
 

@@ -4,7 +4,7 @@
 
 Secure. Private. Yours.
 
-This brief governs Hermes and Codex UI work. The fifteen supplied design boards are the visual reference collection; their PNG import is pending. Keep the existing recovered splash artwork, launcher assets and implementation intact until a reviewed reconciliation is complete.
+This brief governs Hermes and Codex UI work. The fifteen supplied design boards are the visual reference collection; all 15 original PNGs are imported. Keep the existing recovered splash artwork, launcher assets and implementation intact until a reviewed reconciliation is complete.
 
 ## Design pillars
 
@@ -33,23 +33,21 @@ Do not silently choose conflicting values from the boards. Compare against apps/
 
 ## Reference collection index
 
-All paths below are relative to docs/design/reference-v1/ and are planned destinations, not yet published image links.
-
-01 designer-ready-overview.png
-02 designer-ready-components.png
-03 brand-design-dna.png
-04 system-overview.png
-05 colour-system.png
-06 colour-system-alternate.png
-07 typography-system.png
-08 layout-system.png
-09 component-system.png
-10 iconography-effects.png
-11 messaging-suite.png
-12 trust-finance-suite.png
-13 trust-finance-alternate.png
-14 master-reference-board.png
-15 consolidated-design-authority.png
+- [01-designer-ready-overview](reference-v1/01-designer-ready-overview.png)
+- [02-designer-ready-components](reference-v1/02-designer-ready-components.png)
+- [03-brand-design-dna](reference-v1/03-brand-design-dna.png)
+- [04-system-overview](reference-v1/04-system-overview.png)
+- [05-colour-system](reference-v1/05-colour-system.png)
+- [06-colour-system-alternate](reference-v1/06-colour-system-alternate.png)
+- [07-typography-system](reference-v1/07-typography-system.png)
+- [08-layout-system](reference-v1/08-layout-system.png)
+- [09-component-system](reference-v1/09-component-system.png)
+- [10-iconography-effects](reference-v1/10-iconography-effects.png)
+- [11-messaging-suite](reference-v1/11-messaging-suite.png)
+- [12-trust-finance-suite](reference-v1/12-trust-finance-suite.png)
+- [13-trust-finance-alternate](reference-v1/13-trust-finance-alternate.png)
+- [14-master-reference-board](reference-v1/14-master-reference-board.png)
+- [15-consolidated-design-authority](reference-v1/15-consolidated-design-authority.png)
 
 ## Agent acceptance
 
