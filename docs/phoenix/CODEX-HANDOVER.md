@@ -4,14 +4,19 @@ Repository: `dominicscanlonai/GlowTalk`, branch `main`. This snapshot derives fr
 
 ## Layout
 
-Micro owns auth, contacts, groups, message and SQLite state (`services/micro`). Heavy API and Watcher are in `services/heavy`. The CLI is `services/client`, the local dashboard is `apps/dashboard`, and React Native is `apps/mobile`. The mobile ordinary API client is in `apps/mobile/src/api`; it is not wired into the demo screens.
+Micro owns auth, contacts, groups, message and SQLite state (`services/micro`). Heavy API and Watcher are in `services/heavy`. The CLI is `services/client`, the local dashboard is `apps/dashboard`, and React Native is `apps/mobile`. The ordinary client in `apps/mobile/src/api` is wired into the existing auth, contact, chat and conversation screens when an Android debug build has a Micro origin. The review selector remains available in a separate build mode.
 
 ## Build and checks
 
-Use Node 22.22.2. Run `npm ci --ignore-scripts` in `services/micro`, `services/heavy`, `services/client`, `apps/dashboard`, and `apps/mobile`. The macOS Micro regression uses a populated npm cache and `node services/micro/test/wave002/run.cjs` from the repository root. For mobile, run `npm test -- --runInBand --testTimeout=20000`, `npm run lint`, and `./node_modules/.bin/tsc --noEmit` from `apps/mobile`. The macOS process suite is `PHOENIX_TEST_TMPDIR=<existing-private-directory> python3 scripts/test_phoenix_smoke.py -v`. The Watcher fixture expects an existing `../evidence/watcher` relative to the checkout root; run `node --test scripts/phoenix-watcher-persistence.test.cjs` with networking disabled.
-
-Android needs JDK 17, Gradle wrapper 9.3.1, platforms;android-36, build-tools;36.0.0 and ndk;27.1.12297006. Use a licensed SDK and fresh isolated debug signing; no native APK has been verified.
+Use the [development and acceptance procedure](DEVELOPMENT.md) for the
+fresh-clone commands, compiled-client test, Linux and macOS boundaries,
+and licensed Android fixture setup. The [project status](PROJECT-STATUS.md)
+records current results and release blockers.
 
 ## Next milestone
 
-Build reproducible compiled-client acceptance against isolated Micro over pinned loopback TLS and disposable SQLite. Use synthetic accounts and reviewed setup; legacy direct-conversation authorization needs review before live wiring. Then connect the existing screens, verify native redirect handling and secure session storage, and exchange ordinary messages between two app instances. Keep demo mode distinct. Preserve original assets and UI; do not redesign. No public deployment, live payments, recovered data, or E2EE claims.
+Run the debug APK on two authorized Android instances against the disposable
+HTTPS fixture and verify delivery in both directions, reconnection, restart
+and sign-out. Capture Pixel 8 Pro review evidence separately. Keep claims
+limited to checks actually run. Wallet and secure-message simulations remain
+separate from the ordinary flow.
