@@ -14,3 +14,7 @@
 Hermes and Codex must read [Design Ready Brief v1.0](docs/design/DESIGN-READY-BRIEF.md) before any UI work. Consult all available owner-supplied boards in docs/design/reference-v1/ after import; if absent, record the blocker. Preserve original recovered assets and reconcile conflicting design variants explicitly. Never treat reference mockups as evidence of verified security or wallet functionality.
 
 Read [Implementation Standard v1.0](docs/design/IMPLEMENTATION-STANDARD.md) before UI changes. It governs shared tokens, component reuse, accessibility, visual regression, design reconciliation and feature truthfulness. The existing recovered design is the implementation baseline; the owner boards are the target visual direction. Record differences rather than silently changing branding.
+
+## Product scope and exact brand fidelity
+
+Read [Product Scope](docs/product/PRODUCT-SCOPE.md) before planning features. Use only exact owner-approved logo artwork, never a generated approximation or historical splash as a logo. Preserve original image bytes and record checksums; require measured visual comparisons before claiming pixel-perfect fidelity. If the original boards are absent, do not invent substitute branding. Keep planned and verified features distinct.
