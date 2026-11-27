@@ -1,0 +1,10 @@
+# GlowTalk agent instructions
+
+- Continue Project Phoenix; inspect the current source and status before changing anything. Do not restart recovery or rewrite working components.
+- Preserve the original fourteen-screen React Native design, splash artwork, design tokens, typography, navigation, message bubbles and secure unlock UI. Review existing assets and screenshots before UI changes. Never substitute invented branding.
+- First milestone: two independent native mobile instances authenticate and exchange ordinary messages using isolated synthetic data.
+- Keep demo and live modes separate; never silently fall back to mock data. Do not claim E2EE, native acceptance or live Stellar operation without evidence.
+- Run affected tests and record exact results, limitations and independent review status. Keep a concise project status and handoff in docs/phoenix/.
+- This repository is PUBLIC. Audit source, assets, documentation and all reachable Git history before publishing. Exclude credentials, personal information, recovered databases, wallet keys, keystores, recovery archives and sensitive operational details. Never push unaudited history.
+- Preserve original recovery workspaces. No destructive changes, public deployment, real payment activation or license acceptance on another person's behalf.
+- Use bounded agent concurrency, logical commits and explicit blockers. Do not fabricate agent execution or verification.
