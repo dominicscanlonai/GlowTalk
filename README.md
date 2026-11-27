@@ -8,7 +8,7 @@
   <img alt="Status: In development" src="https://img.shields.io/badge/Status-In%20development-374151?style=for-the-badge">
 </p>
 
-<p align="center"><a href="#project-phoenix">Project status</a> · <a href="#design-preservation">Design</a> · <a href="#development">Development</a></p>
+<p align="center"><a href="#project-phoenix">Project status</a> · <a href="#design-preservation">Design</a> · <a href="#design-ready-pack-v10">Design Ready Pack</a> · <a href="#development">Development</a></p>
 
 > [!IMPORTANT]
 > **Experimental.** This repository is not a downloadable release. Native Android acceptance, production end-to-end encryption, and live Stellar operation have not been verified.
@@ -29,6 +29,18 @@ The immediate milestone is ordinary messaging between two independent mobile app
 ## Design preservation
 
 Retain the original GlowTalk visual identity, existing fourteen-screen interface, splash artwork, typography, design tokens, navigation and message components. Integrate real functionality into the existing design instead of replacing it. Clearly distinguish demonstrations from verified live functionality.
+
+## Design Ready Pack v1.0
+
+<p><img alt="Design system v1.0" src="https://img.shields.io/badge/Design%20System-v1.0-087F5B?style=for-the-badge"></p>
+
+**Secure. Private. Yours.**
+
+The owner-supplied design brief defines the original GlowTalk brand, dark surfaces, green accents, typography, layout, components, iconography and fourteen-screen experience.
+
+[Read the full design-ready brief](docs/design/DESIGN-READY-BRIEF.md) · [Asset inventory](docs/design/ASSET-INVENTORY.md)
+
+The fifteen visual reference boards are awaiting binary import. The brief is available now for Hermes and Codex. Concept artwork is not evidence of implemented security or financial features.
 
 ## Development
 
