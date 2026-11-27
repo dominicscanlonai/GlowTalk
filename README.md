@@ -1,55 +1,70 @@
-<h1 align="center">GlowTalk</h1>
+<p align="center"><img src="docs/design/gallery/historical-splash.png" alt="Original GlowTalk aurora splash, historical device capture" width="190"></p>
 
-<p align="center"><strong>A conversation-first messaging app under reconstruction.</strong><br>React Native mobile · Node.js and SQLite · Project Phoenix</p>
+<h1 align="center">GlowTalk</h1>
+<p align="center"><strong>Secure. Private. Yours.</strong></p>
+<p align="center">A conversation-first messaging experience · Project Phoenix</p>
 
 <p align="center">
-  <img alt="Project: Phoenix" src="https://img.shields.io/badge/Project-Phoenix-087F5B?style=for-the-badge">
-  <img alt="Focus: Mobile messaging" src="https://img.shields.io/badge/Focus-Mobile%20messaging-128C7E?style=for-the-badge">
-  <img alt="Status: In development" src="https://img.shields.io/badge/Status-In%20development-374151?style=for-the-badge">
+  <img alt="Design system v1.0" src="https://img.shields.io/badge/DESIGN%20SYSTEM-v1.0-58D12F?style=for-the-badge&labelColor=0A0A0A">
+  <img alt="React Native" src="https://img.shields.io/badge/MOBILE-React%20Native-7CFF4F?style=for-the-badge&labelColor=121212">
+  <img alt="Development status" src="https://img.shields.io/badge/STATUS-In%20development-374151?style=for-the-badge&labelColor=0A0A0A">
 </p>
-
-<p align="center"><a href="#project-phoenix">Project status</a> · <a href="#design-preservation">Design</a> · <a href="#design-ready-pack-v10">Design Ready Pack</a> · <a href="#development">Development</a></p>
+<p align="center"><a href="#design-authority">Design authority</a> · <a href="#application-experience">Application</a> · <a href="#project-phoenix">Status</a> · <a href="#development">Development</a></p>
 
 > [!IMPORTANT]
-> **Experimental.** This repository is not a downloadable release. Native Android acceptance, production end-to-end encryption, and live Stellar operation have not been verified.
+> Experimental reconstruction. The brand tagline expresses design intent, not a security guarantee. Native Android acceptance, production E2EE and live Stellar operation remain unverified.
 
-## At a glance
+## Design authority
 
-| Area | Direction |
+**The owner-supplied GlowTalk Design Ready Pack v1.0 is the visual direction for all future application work.** Retain the original aurora artwork, lock-in-chat-bubble identity, dark surfaces, deliberate green illumination and compact messaging hierarchy. The existing app is the implementation baseline; reconcile reference variants before changing tokens or assets.
+
+| Visual foundation | Reference |
 |---|---|
-| Chats | Put the conversation list, message previews, and chat threads first. |
-| Visual identity | Use green accents and simple, familiar messaging cues on GitHub. Preserve GlowTalk’s own artwork and in-app design. |
-| Next milestone | Sign in on two independent native app instances and exchange ordinary messages against an isolated backend. |
-| Engineering | Preserve the recovered React Native client, Node.js/SQLite services, CLI, and administrative dashboard. |
+| Primary / trust | ![Primary](https://img.shields.io/badge/Primary-7CFF4F-7CFF4F?style=flat-square&labelColor=121212) |
+| Dark surfaces | ![Background](https://img.shields.io/badge/Background-0A0A0A-0A0A0A?style=flat-square&labelColor=374151) ![Surface](https://img.shields.io/badge/Surface-121212-121212?style=flat-square&labelColor=374151) |
+| Verified / success | ![Verified](https://img.shields.io/badge/Verified-4CFF88-4CFF88?style=flat-square&labelColor=121212) |
+| Locked / danger | ![Locked](https://img.shields.io/badge/Locked-FF4D4D-FF4D4D?style=flat-square&labelColor=121212) |
+| Warning / information | ![Warning](https://img.shields.io/badge/Warning-FFC107-FFC107?style=flat-square&labelColor=121212) ![Info](https://img.shields.io/badge/Info-4DA3FF-4DA3FF?style=flat-square&labelColor=121212) |
+| Wallet concept | ![Wallet](https://img.shields.io/badge/Wallet-00E5A8-00E5A8?style=flat-square&labelColor=121212) |
+
+These are reference palette values, not a claim that current code implements them.
+
+[Design Ready Brief](docs/design/DESIGN-READY-BRIEF.md) · [Implementation standard](docs/design/IMPLEMENTATION-STANDARD.md) · [Asset inventory](docs/design/ASSET-INVENTORY.md) · [Preservation policy](docs/design/PRESERVATION.md)
+
+The 15 original visual boards await binary import into docs/design/reference-v1/. The historical splash above is a real recovered capture, not a new build. Do not confuse concept artwork with runtime evidence.
+
+## Application experience
+
+| Messaging suite | Trust & identity suite |
+|---|---|
+| 01 Splash | 09 Contacts |
+| 02 Login | 10 Calls |
+| 03 Register | 11 Updates |
+| 04 Chats | 12 Settings |
+| 05 Conversation | 13 Wallet |
+| 06 Locked message | 14 Security Centre |
+| 07 Unlock flow | |
+| 08 Verified message | |
+
+The 14 screens are the existing design scope, not a feature-completion claim. Ordinary messaging comes first; unverified security, calls and wallet experiences remain gated or clearly labelled demonstration content.
 
 ## Project Phoenix
 
-The immediate milestone is ordinary messaging between two independent mobile application instances against an isolated backend. Native Android acceptance, production end-to-end encryption and live Stellar operation are not established by this repository initialization.
-
-## Design preservation
-
-Retain the original GlowTalk visual identity, existing fourteen-screen interface, splash artwork, typography, design tokens, navigation and message components. Integrate real functionality into the existing design instead of replacing it. Clearly distinguish demonstrations from verified live functionality.
-
-## Design Ready Pack v1.0
-
-<p><img alt="Design system v1.0" src="https://img.shields.io/badge/Design%20System-v1.0-087F5B?style=for-the-badge"></p>
-
-**Secure. Private. Yours.**
-
-The owner-supplied design brief defines the original GlowTalk brand, dark surfaces, green accents, typography, layout, components, iconography and fourteen-screen experience.
-
-[Read the full design-ready brief](docs/design/DESIGN-READY-BRIEF.md) · [Asset inventory](docs/design/ASSET-INVENTORY.md)
-
-The fifteen visual reference boards are awaiting binary import. The brief is available now for Hermes and Codex. Concept artwork is not evidence of implemented security or financial features.
+| Area | Status |
+|---|---|
+| Sanitized Wave 003 source | Published |
+| Pre-publication Micro regression | 77 checks reported passed |
+| Fresh-clone regression | Outstanding |
+| Compiled mobile client acceptance | Pending |
+| Native Android and two-instance messaging | Unverified |
+| Production E2EE and live Stellar | Unverified |
 
 ## Development
 
-See [AGENTS.md](AGENTS.md) for engineering and publication rules. This repository is public. Only reviewed, publication-safe project material belongs here. Never commit credentials, private keys, personal data, recovered databases or recovery archives.
+Hermes and Codex must start with [AGENTS.md](AGENTS.md), [Codex handover](docs/phoenix/CODEX-HANDOVER.md) and the [design implementation standard](docs/design/IMPLEMENTATION-STANDARD.md).
 
-The audited source snapshot is available for development. Start with the [Codex handover](docs/phoenix/CODEX-HANDOVER.md). This is not a release.
+React Native client: apps/mobile. Node/SQLite Micro: services/micro. Heavy and Watcher: services/heavy. CLI: services/client. Dashboard: apps/dashboard.
 
-## Historical screenshot gallery
+Public repository: publish only audited material. Never commit credentials, private keys, personal data, recovered databases or recovery archives. No production deployment or real payment activation.
 
-<img src="docs/design/gallery/historical-splash.png" alt="Recovered GlowTalk splash screen" width="230">
-
-Historical device capture, cropped to remove system chrome. It is not evidence of a fresh build or verified encryption. See the [asset inventory](docs/design/ASSET-INVENTORY.md).
+<p align="center"><strong>Designed for trust. Built for privacy. Made for you.</strong></p>
