@@ -1,6 +1,7 @@
-import React from 'react';
-import {ScrollView, StyleSheet, Text, View} from 'react-native';
+import React, {useRef, useState} from 'react';
+import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 
+import type {PlainMessage} from '../api';
 import {MessageBubble} from '../components/MessageBubble';
 import {StatusBarMock} from '../components/StatusBarMock';
 import {SecureLockedBubble} from '../components/SecureLockedBubble';
@@ -12,6 +13,14 @@ type ConversationMode = 'chat' | 'locked' | 'unlock' | 'verified';
 
 type Props = {
   mode?: ConversationMode;
+  live?: {
+    displayName: string;
+    userId: string;
+    messages: PlainMessage[];
+    status: string;
+    onBack: () => void;
+    onSend: (body: string) => Promise<void>;
+  };
 };
 
 const MESSAGES = [
@@ -21,7 +30,34 @@ const MESSAGES = [
   {id: '4', side: 'right', text: ['Tomorrow morning'], time: '11:26 AM'},
 ];
 
-export function ConversationScreen({mode = 'chat'}: Props) {
+export function ConversationScreen({mode = 'chat', live}: Props) {
+  const scroll = useRef<ScrollView>(null);
+  if (live) {
+    return (
+      <View style={styles.root}>
+        <View style={styles.header}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back to chats" hitSlop={12} onPress={live.onBack}>
+            <Text style={styles.back}>‹</Text>
+          </Pressable>
+          <View style={styles.avatarMini}><Text style={styles.avatarLetter}>{live.displayName[0]}</Text></View>
+          <View style={styles.headerCopy}>
+            <Text style={styles.name}>{live.displayName}</Text>
+            <Text style={styles.presence}>Ordinary messaging</Text>
+          </View>
+        </View>
+        <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={styles.stack}
+          onContentSizeChange={() => scroll.current?.scrollToEnd({animated: false})}>
+          {live.messages.map(message => (
+            <MessageBubble key={message.publicId} side={message.senderUserPublicId === live.userId ? 'right' : 'left'}
+              lines={[message.body]} time={new Date(message.createdAt.includes(' ') ? message.createdAt.replace(' ', 'T') + 'Z' : message.createdAt).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})} />
+          ))}
+        </ScrollView>
+        {live.status ? <Text accessibilityLiveRegion="polite" style={styles.placeholder}>{live.status}</Text> : null}
+        <Composer onSend={live.onSend} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <StatusBarMock />
@@ -84,7 +120,41 @@ export function ConversationScreen({mode = 'chat'}: Props) {
   );
 }
 
-function Composer() {
+function Composer({onSend}: {onSend?: (body: string) => Promise<void>}) {
+  const [body, setBody] = useState('');
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  const send = async () => {
+    if (!onSend || sending || !body.trim()) return;
+    setSending(true);
+    setError('');
+    try {
+      await onSend(body.trim());
+      setBody('');
+    } catch {
+      setError('Send could not be confirmed. Check the conversation before retrying.');
+    } finally {
+      setSending(false);
+    }
+  };
+  if (onSend) {
+    return (
+      <View>
+        {error ? <Text accessibilityRole="alert" style={styles.placeholder}>{error}</Text> : null}
+        <View style={styles.composerRow}>
+          <TextInput accessibilityLabel="Message" placeholder="Type a message…"
+            placeholderTextColor={COLORS.TEXT_MUTED} value={body} onChangeText={setBody}
+            editable={!sending} maxLength={4000}
+            style={[styles.inputShell, styles.placeholder, {color: COLORS.TEXT_PRIMARY}]} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Send message" hitSlop={4}
+            disabled={sending || !body.trim()} onPress={send} style={styles.sendButton}>
+            <Text style={styles.sendArrow}>➜</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.composerRow}>
       <View style={styles.attachmentButton}>

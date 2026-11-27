@@ -1,28 +1,73 @@
-import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import React, {useState} from 'react';
+import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 
 import {COLORS} from '../design/tokens';
 
-export function LoginScreen() {
+import type {LoginInput} from '../api';
+
+const liveFields = ['Email or Username', 'Password'];
+
+type LiveProps = {
+  onSubmit: (input: LoginInput) => Promise<void>;
+  onSwitch: () => void;
+};
+
+export function LoginScreen({live}: {live?: LiveProps}) {
+  const [values, setValues] = useState(() => liveFields.map(() => ''));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async () => {
+    if (!live || busy) return;
+    if (values.some(value => !value.trim())) {
+      setError('Enter your username or email and password.');
+      return;
+    }
+    setError('');
+    setBusy(true);
+    try {
+      await live.onSubmit({emailOrUsername: values[0].trim(), password: values[1]});
+    } catch {
+      setError('Sign-in failed. Check your details and connection.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const Container = live ? ScrollView : View;
   return (
-    <View style={styles.root}>
+    <Container style={styles.root} keyboardShouldPersistTaps="handled">
       <View style={styles.logoBlock}>
         <Text style={styles.wordmark}>GlowTalk</Text>
         <Text style={styles.tag}>Secure. Private. Yours.</Text>
       </View>
       <Text style={styles.heading}>Welcome Back</Text>
-      <Text style={styles.fine}>Secure. Private. Yours.</Text>
+      <Text style={styles.fine}>{live ? 'Ordinary messaging' : 'Secure. Private. Yours.'}</Text>
       <View style={styles.fields}>
-        {['Email or Username', 'Password'].map(label => (
+        {live ? liveFields.map((label, index) => (
+          <TextInput
+            key={label}
+            accessibilityLabel={label}
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={!busy}
+            placeholder={label}
+            placeholderTextColor={COLORS.TEXT_MUTED}
+            secureTextEntry={label.includes('Password')}
+            style={[styles.input, styles.inputText, {color: COLORS.TEXT_PRIMARY}]}
+            value={values[index]}
+            onChangeText={value => setValues(current => current.map((item, i) => i === index ? value : item))}
+          />
+        )) : ['Email or Username', 'Password'].map(label => (
           <View key={label} style={styles.input}>
             <Text style={styles.inputText}>{label}</Text>
           </View>
         ))}
       </View>
-      <Text style={styles.helper}>Forgot?</Text>
-      <View style={styles.button}>
-        <Text style={styles.buttonText}>Log In</Text>
-      </View>
+      {live ? null : <Text style={styles.helper}>Forgot?</Text>}
+      {error ? <Text accessibilityRole="alert" style={styles.fine}>{error}</Text> : null}
+      <Pressable accessibilityRole="button" style={styles.button} disabled={!live || busy} onPress={submit}>
+        <Text style={styles.buttonText}>{busy ? 'Please wait…' : 'Log In'}</Text>
+      </Pressable>
+      {live ? null : <>
       <Text style={styles.divider}>or continue with</Text>
       <View style={styles.socialRow}>
         {['G', '', '◎'].map(icon => (
@@ -31,8 +76,9 @@ export function LoginScreen() {
           </View>
         ))}
       </View>
-      <Text style={styles.footer}>Don&apos;t have an account? Register</Text>
-    </View>
+      </>}
+      <Text style={styles.footer} onPress={live?.onSwitch}>Don&apos;t have an account? Register</Text>
+    </Container>
   );
 }
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {Pressable, StyleSheet, Text, View} from 'react-native';
 
 import {COLORS, RADII, SPACING, TYPOGRAPHY} from '../design/tokens';
 
@@ -13,18 +13,19 @@ const TABS: Array<{id: BottomTabId; label: string; icon: string}> = [
   {id: 'settings', label: 'Settings', icon: '◈'},
 ];
 
-export function BottomTabNavigation({active}: {active: BottomTabId}) {
+export function BottomTabNavigation({active, onSelect}: {active: BottomTabId; onSelect?: (tab: BottomTabId) => void}) {
   return (
     <View style={styles.shell}>
       {TABS.map(tab => {
         const isActive = tab.id === active;
+        const Item = onSelect ? Pressable : View;
         return (
-          <View key={tab.id} style={styles.item}>
+          <Item key={tab.id} style={styles.item} onPress={onSelect && (() => onSelect(tab.id))} accessibilityRole={onSelect ? "tab" : undefined} accessibilityState={{selected: isActive}}>
             <View style={[styles.iconWrap, isActive && styles.iconWrapActive]}>
               <Text style={[styles.icon, isActive && styles.active]}>{tab.icon}</Text>
             </View>
             <Text style={[styles.label, isActive && styles.active]}>{tab.label}</Text>
-          </View>
+          </Item>
         );
       })}
     </View>

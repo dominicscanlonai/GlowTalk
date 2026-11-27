@@ -1,6 +1,8 @@
 import React from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 
+import type {DirectConversation} from '../api';
+import type {BottomTabId} from '../components/BottomTabNavigation';
 import {BottomTabNavigation} from '../components/BottomTabNavigation';
 import {ChatRow} from '../components/ChatRow';
 import {StatusBarMock} from '../components/StatusBarMock';
@@ -16,15 +18,21 @@ const CHATS = [
   {name: 'Crypto Crew', preview: 'Mint window open', time: 'Yesterday', badge: '', accent: '#d58bff'},
 ];
 
-export function ChatsScreen() {
+type LiveProps = {
+  conversations: DirectConversation[];
+  status: string;
+  onOpen: (conversation: DirectConversation) => void;
+  onTab: (tab: BottomTabId) => void;
+};
+export function ChatsScreen({live}: {live?: LiveProps}) {
   return (
     <View style={styles.root}>
-      <StatusBarMock />
+      {live ? null : <StatusBarMock />}
       <View style={styles.headerRow}>
         <Text style={styles.title}>Chats</Text>
-        <Text style={styles.actions}>⌕   ⋮</Text>
+        {live ? null : <Text style={styles.actions}>⌕   ⋮</Text>}
       </View>
-      <View style={styles.filterRow}>
+      {live ? null : <View style={styles.filterRow}>
         {FILTERS.map((label, index) => {
           const isActive = index === 0;
           return (
@@ -33,9 +41,15 @@ export function ChatsScreen() {
             </View>
           );
         })}
-      </View>
+      </View>}
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
-        {CHATS.map(chat => (
+        {live ? <>
+          {live.status ? <Text accessibilityLiveRegion="polite" style={styles.filterText}>{live.status}</Text> : null}
+          {live.conversations.map(conversation => (
+            <ChatRow key={conversation.publicId} name={conversation.displayName}
+              preview={conversation.preview ?? 'Open conversation'} onPress={() => live.onOpen(conversation)} />
+          ))}
+        </> : CHATS.map(chat => (
           <ChatRow
             key={chat.name}
             name={chat.name}
@@ -46,7 +60,7 @@ export function ChatsScreen() {
           />
         ))}
       </ScrollView>
-      <BottomTabNavigation active="chats" />
+      <BottomTabNavigation active="chats" onSelect={live?.onTab} />
     </View>
   );
 }

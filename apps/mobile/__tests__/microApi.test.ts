@@ -94,6 +94,24 @@ describe('Micro API (mocked transport; no backend requests)', () => {
     expect(other.fetch).not.toHaveBeenCalled();
   });
 
+  it('refreshes an expired access token before retrying an authorized request', async () => {
+    const fetch = jest.fn<ReturnType<MicroFetch>, Parameters<MicroFetch>>();
+    const api = createMicroApi({ origin, fetch, refreshOnUnauthorized: true });
+    fetch.mockResolvedValueOnce(response({ ok: true, ...authResponse }));
+    fetch.mockResolvedValueOnce(response({ ok: false }, 401));
+    fetch.mockResolvedValueOnce(response({ ok: true, ...authResponse, accessToken: 'renewed-access' }));
+    fetch.mockResolvedValueOnce(response({ ok: true, user }));
+
+    await api.login(login);
+    await expect(api.me()).resolves.toEqual(user);
+    expect(fetch).toHaveBeenNthCalledWith(3, `${origin}/auth/refresh`, expect.objectContaining({
+      body: JSON.stringify({ refreshToken: authResponse.refreshToken }),
+    }));
+    expect(fetch).toHaveBeenNthCalledWith(4, `${origin}/auth/me`, expect.objectContaining({
+      headers: expect.objectContaining({ Authorization: 'Bearer renewed-access' }),
+    }));
+  });
+
   it('preserves a whitespace-only display name in a signed-in user', async () => {
     const { api, fetch } = setup();
     const existingUser = { ...user, displayName: ' \t ' };

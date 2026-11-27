@@ -250,9 +250,10 @@ export function parseMessageReceipt(value: unknown): MessageReceipt {
 
 export function parseMessagePage(
   value: unknown,
-  recipient: string,
+  userId: string,
   sinceId: number,
   limit: number,
+  conversationId?: string,
 ): MessagePage {
   if (!Array.isArray(value) || value.length > limit) {
     throw new MicroApiError('protocol');
@@ -262,7 +263,11 @@ export function parseMessagePage(
   for (const item of value) {
     const row = object(item);
     const id = positiveId(row.id);
-    if (id <= nextSinceId || row.recipient !== recipient) {
+    const belongsToScope = conversationId === undefined
+      ? row.recipient === userId
+      : row.conversationPublicId === conversationId &&
+        (row.recipient === userId || row.sender === userId);
+    if (id <= nextSinceId || !belongsToScope) {
       throw new MicroApiError('protocol');
     }
     nextSinceId = id;
@@ -286,7 +291,7 @@ export function parseMessagePage(
       publicId: nonempty(row.publicId),
       conversationPublicId: nonempty(row.conversationPublicId),
       senderUserPublicId: nonempty(row.sender),
-      recipientUserPublicId: recipient,
+      recipientUserPublicId: nonempty(row.recipient),
       body: row.body,
       createdAt: nonempty(row.created_at),
     });

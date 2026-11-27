@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {NativeModules, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 
 import {ChatsScreen} from './src/screens/ChatsScreen';
 import {ContactsScreen} from './src/screens/ContactsScreen';
@@ -16,6 +16,23 @@ import {UpdatesScreen} from './src/screens/UpdatesScreen';
 import {VerifiedMessageScreen} from './src/screens/VerifiedMessageScreen';
 import {WalletScreen} from './src/screens/WalletScreen';
 import {COLORS} from './src/design/tokens';
+import {createMicroApi} from './src/api';
+import {OrdinaryApp} from './src/OrdinaryApp';
+
+type NativeMicroTransport = {
+  origin: string;
+  request: (url: string, method: string, headers: Record<string, string>, body: string | null) =>
+    Promise<{status: number; body: string}>;
+};
+const transport = NativeModules.GlowTalkMicroTransport as NativeMicroTransport | undefined;
+const micro = transport?.origin ? createMicroApi({
+  origin: transport.origin,
+  refreshOnUnauthorized: true,
+  fetch: async (url, request) => {
+    const response = await transport.request(url, request.method, request.headers, request.body ?? null);
+    return {status: response.status, json: async () => JSON.parse(response.body)};
+  },
+}) : undefined;
 
 const REVIEW_MODE = true;
 const DEFAULT_CLEAN_MODE = true;
@@ -54,6 +71,10 @@ const SCREEN_OPTIONS: Array<{key: ScreenKey; label: string}> = [
 ];
 
 function App() {
+  return micro ? <OrdinaryApp api={micro} /> : <ReviewApp />;
+}
+
+function ReviewApp() {
   const [activeScreen, setActiveScreen] = useState<ScreenKey>('splash');
   const [cleanMode, setCleanMode] = useState(DEFAULT_CLEAN_MODE);
   const tapCountRef = useRef(0);
@@ -128,7 +149,7 @@ function App() {
         {REVIEW_MODE && !cleanMode ? (
           <View style={styles.selectorShell}>
             <View style={styles.selectorHeader}>
-              <Text style={styles.selectorTitle}>GlowTalk runtime review</Text>
+              <Text style={styles.selectorTitle}>GlowTalk demo · sample data</Text>
               <TouchableOpacity onPress={() => setCleanMode(true)} style={styles.cleanButton}>
                 <Text style={styles.cleanButtonText}>Clean mode</Text>
               </TouchableOpacity>

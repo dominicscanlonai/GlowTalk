@@ -65,6 +65,14 @@ export type MicroConfig = {
   fetch: MicroFetch;
   /** Development fixtures only; permits HTTP on a literal loopback address. */
   allowLoopbackHttp?: boolean;
+  refreshOnUnauthorized?: boolean;
+};
+
+export type DirectConversation = {
+  publicId: string;
+  peerId: string;
+  displayName: string;
+  preview?: string;
 };
 
 function configuredOrigin(config: MicroConfig): string {
@@ -179,16 +187,54 @@ export function createMicroApi(config: MicroConfig) {
     return next.user;
   }
 
+  async function refreshOnce(current: Session): Promise<User> {
+    let pending = inFlightRefreshes.get(current);
+    if (!pending) {
+      pending = refreshSession(current).finally(() => {
+        inFlightRefreshes.delete(current);
+      });
+      inFlightRefreshes.set(current, pending);
+    }
+    const user = await pending;
+    if (session !== current) {
+      throw new MicroApiError('session');
+    }
+    return user;
+  }
+
   async function signedRequest(
     current: Session,
     path: string,
     body?: JsonObject,
   ) {
-    const row = await request(path, body, current.accessToken);
+    const accessToken = current.accessToken;
+    let row;
+    try {
+      row = await request(path, body, accessToken);
+    } catch (error) {
+      if (!config.refreshOnUnauthorized || !(error instanceof MicroApiError) ||
+          error.status !== 401 || session !== current) {
+        throw error;
+      }
+      if (current.accessToken === accessToken) {
+        await refreshOnce(current);
+      }
+      row = await request(path, body, current.accessToken);
+    }
     if (session !== current) {
       throw new MicroApiError('session');
     }
     return row;
+  }
+
+  function messagePageQuery(sinceId: number, limit: number) {
+    if (
+      !Number.isSafeInteger(sinceId) || sinceId < 0 ||
+      !Number.isSafeInteger(limit) || limit < 1 || limit > 200
+    ) {
+      throw new MicroApiError('input');
+    }
+    return `sinceId=${sinceId}&limit=${limit}`;
   }
 
   return {
@@ -209,19 +255,7 @@ export function createMicroApi(config: MicroConfig) {
       });
     },
     async refresh(): Promise<User> {
-      const current = requireSession();
-      let pending = inFlightRefreshes.get(current);
-      if (!pending) {
-        pending = refreshSession(current).finally(() => {
-          inFlightRefreshes.delete(current);
-        });
-        inFlightRefreshes.set(current, pending);
-      }
-      const user = await pending;
-      if (session !== current) {
-        throw new MicroApiError('session');
-      }
-      return { ...user };
+      return { ...await refreshOnce(requireSession()) };
     },
     async logout(): Promise<void> {
       const current = session;
@@ -303,6 +337,57 @@ export function createMicroApi(config: MicroConfig) {
       const row = await signedRequest(requireSession(), '/contacts');
       return parseList(row.contacts, parseContact);
     },
+    async listDirectConversations(): Promise<DirectConversation[]> {
+      const row = await signedRequest(requireSession(), '/conversations?type=direct');
+      return parseList(row.conversations, value => {
+        const conversation = object(value);
+        if (conversation.type !== 'direct' || conversation.activeMemberCount !== 2) {
+          return null;
+        }
+        const peer = object(object(conversation.direct).peer);
+        const ux = object(conversation.ux);
+        if (typeof conversation.publicId !== 'string' || typeof peer.userPublicId !== 'string') {
+          throw new MicroApiError('protocol');
+        }
+        const profile = peer.profile === null ? null : parseProfile(peer.profile);
+        return {
+          publicId: conversation.publicId,
+          peerId: peer.userPublicId,
+          displayName: profile?.displayName ?? 'GlowTalk contact',
+          preview: ux.lastMessageType === 'text' && typeof ux.lastMessagePreview === 'string'
+            ? ux.lastMessagePreview : undefined,
+        };
+      }).filter(item => item !== null);
+    },
+    async openDirectConversation(recipientUserPublicId: string): Promise<string> {
+      validatePublicId(recipientUserPublicId);
+      const current = requireSession();
+      const row = await signedRequest(current, '/conversation/create', {
+        type: 'direct',
+        createdByUserId: current.user.publicId,
+        recipientUserPublicId,
+      });
+      const publicId = object(row.conversation).publicId;
+      if (typeof publicId !== 'string') {
+        throw new MicroApiError('protocol');
+      }
+      try {
+        validatePublicId(publicId);
+      } catch {
+        throw new MicroApiError('protocol');
+      }
+      return publicId;
+    },
+    async listConversationMessages(
+      conversationId: string,
+      {sinceId = 0, limit = 50}: PollInput = {},
+    ): Promise<MessagePage> {
+      validatePublicId(conversationId);
+      const query = messagePageQuery(sinceId, limit);
+      const current = requireSession();
+      const row = await signedRequest(current, `/conversation/${conversationId}/messages?${query}`);
+      return parseMessagePage(row.messages, current.user.publicId, sinceId, limit, conversationId);
+    },
     async sendMessage({
       conversationId,
       recipientUserPublicId,
@@ -329,20 +414,12 @@ export function createMicroApi(config: MicroConfig) {
       sinceId = 0,
       limit = 50,
     }: PollInput = {}): Promise<MessagePage> {
-      if (
-        !Number.isSafeInteger(sinceId) ||
-        sinceId < 0 ||
-        !Number.isSafeInteger(limit) ||
-        limit < 1 ||
-        limit > 200
-      ) {
-        throw new MicroApiError('input');
-      }
+      const page = messagePageQuery(sinceId, limit);
       const current = requireSession();
       const recipient = current.user.publicId;
       const query = `recipient=${encodeURIComponent(
         recipient,
-      )}&sinceId=${sinceId}&limit=${limit}`;
+      )}&${page}`;
       const row = await signedRequest(current, `/message/poll?${query}`);
       return parseMessagePage(row.messages, recipient, sinceId, limit);
     },

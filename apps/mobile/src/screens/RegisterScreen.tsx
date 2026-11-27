@@ -1,33 +1,77 @@
-import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import React, {useState} from 'react';
+import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 
 import {COLORS} from '../design/tokens';
 
-export function RegisterScreen() {
+import type {RegisterInput} from '../api';
+
+const liveFields = ['Display Name', 'Username', 'Email', 'Password', 'Confirm Password'];
+
+type LiveProps = {
+  onSubmit: (input: RegisterInput) => Promise<void>;
+  onSwitch: () => void;
+};
+
+export function RegisterScreen({live}: {live?: LiveProps}) {
+  const [values, setValues] = useState(() => liveFields.map(() => ''));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async () => {
+    if (!live || busy) return;
+    if (values.some(value => !value.trim()) || values[3] !== values[4]) {
+      setError('Complete all fields and make sure your passwords match.');
+      return;
+    }
+    setError('');
+    setBusy(true);
+    try {
+      await live.onSubmit({displayName: values[0].trim(), username: values[1].trim(), email: values[2].trim(), password: values[3]});
+    } catch {
+      setError('Registration failed. Check your details and connection.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const Container = live ? ScrollView : View;
   return (
-    <View style={styles.root}>
+    <Container style={styles.root} keyboardShouldPersistTaps="handled">
       <View style={styles.logoBlock}>
         <Text style={styles.wordmark}>GlowTalk</Text>
         <Text style={styles.tag}>Secure. Private. Yours.</Text>
       </View>
       <Text style={styles.heading}>Create Your GlowTalk Account</Text>
-      <Text style={styles.fine}>Your keys. Your files. Your control.</Text>
+      <Text style={styles.fine}>{live ? 'Test accounts only' : 'Your keys. Your files. Your control.'}</Text>
       <View style={styles.fields}>
-        {['Display Name', 'OpenClaw', 'Email', 'Password', 'Confirm Password'].map(label => (
+        {live ? liveFields.map((label, index) => (
+          <TextInput
+            key={label}
+            accessibilityLabel={label}
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={!busy}
+            placeholder={label}
+            placeholderTextColor={COLORS.TEXT_MUTED}
+            secureTextEntry={label.includes('Password')}
+            style={[styles.input, styles.inputText, {color: COLORS.TEXT_PRIMARY}]}
+            value={values[index]}
+            onChangeText={value => setValues(current => current.map((item, i) => i === index ? value : item))}
+          />
+        )) : ['Display Name', 'OpenClaw', 'Email', 'Password', 'Confirm Password'].map(label => (
           <View key={label} style={styles.input}>
             <Text style={styles.inputText}>{label}</Text>
           </View>
         ))}
       </View>
-      <View style={styles.checkRow}>
+      {live ? null : <View style={styles.checkRow}>
         <View style={styles.checkbox} />
         <Text style={styles.checkText}>I agree to the Terms & Privacy Policy</Text>
-      </View>
-      <View style={styles.button}>
-        <Text style={styles.buttonText}>Create Account</Text>
-      </View>
-      <Text style={styles.footer}>Already have an account? Log in</Text>
-    </View>
+      </View>}
+      {error ? <Text accessibilityRole="alert" style={styles.fine}>{error}</Text> : null}
+      <Pressable accessibilityRole="button" style={styles.button} disabled={!live || busy} onPress={submit}>
+        <Text style={styles.buttonText}>{busy ? 'Please wait…' : 'Create Account'}</Text>
+      </Pressable>
+      <Text style={styles.footer} onPress={live?.onSwitch}>Already have an account? Log in</Text>
+    </Container>
   );
 }
 

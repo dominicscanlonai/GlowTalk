@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {Pressable, StyleSheet, Text, View} from 'react-native';
 
 import {COLORS} from '../design/tokens';
 
@@ -10,6 +10,7 @@ export function ChatRow({
   accent = COLORS.GLOW_GREEN,
   unreadCount,
   trailing,
+  onPress,
 }: {
   name: string;
   preview: string;
@@ -17,9 +18,11 @@ export function ChatRow({
   accent?: string;
   unreadCount?: string;
   trailing?: React.ReactNode;
+  onPress?: () => void;
 }) {
+  const Row = onPress ? Pressable : View;
   return (
-    <View style={styles.row}>
+    <Row style={styles.row} onPress={onPress} accessibilityRole={onPress ? "button" : undefined}>
       <View style={[styles.avatar, {backgroundColor: `${accent}18`, borderColor: `${accent}44`}]}>
         <Text style={[styles.avatarLetter, {color: accent}]}>{name[0]}</Text>
       </View>
@@ -37,7 +40,7 @@ export function ChatRow({
           </View>
         ) : null}
       </View>
-    </View>
+    </Row>
   );
 }
 
