@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/design/gallery/lock-chat-board03.png" alt="GlowTalk lock-in-chat-bubble mark from the original Brand DNA board" width="162"></p>
+
 <h1 align="center">GlowTalk</h1>
 <p align="center"><strong>Secure. Private. Yours.</strong></p>
 <p align="center">Private communication · Verifiable message states · User-controlled identity<br>React Native · Node.js · SQLite · Stellar research</p>
@@ -33,6 +35,10 @@ GlowTalk brings together everyday messaging, privacy controls, verifiable messag
 [Explore the complete product scope and acceptance gates](docs/product/PRODUCT-SCOPE.md).
 
 ## Design authority
+
+<a href="docs/design/reference-v1/14-master-reference-board.png?raw=true"><img src="docs/design/reference-v1/14-master-reference-board.png" alt="GlowTalk master design reference board" width="100%"></a>
+
+[Visual engineering baseline and compliance matrix](docs/design/DESIGN-COMPLIANCE-MATRIX.md)
 
 **The owner-supplied GlowTalk Design Ready Pack v1.0 is the visual direction for all future application work.** Retain the original aurora artwork, lock-in-chat-bubble identity, dark surfaces, deliberate green illumination and compact messaging hierarchy. The existing app is the implementation baseline; reconcile reference variants before changing tokens or assets.
 

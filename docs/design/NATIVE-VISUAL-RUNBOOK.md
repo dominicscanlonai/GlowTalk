@@ -1,0 +1,8 @@
+# Native visual runbook
+
+Requires a licensed Android toolchain and verified debug build, Python 3 and Pillow for comparison, and an authorized ADB device. Use Pixel 8 Pro for primary captures; run a narrow viewport and enlarged text separately. Use synthetic fixtures with demo labels. Keep raw captures and serials private.
+
+1. Install the reviewed debug APK. Record commit, APK digest, Android version, `adb shell wm size`, `adb shell wm density`, `adb shell settings get system font_scale`, locale, insets, input/keyboard state and motion settings. Do not alter device settings automatically.
+2. Manually navigate to the desired state from the [matrix](DESIGN-COMPLIANCE-MATRIX.md). Wait for the layout to settle. Capture with `python3 scripts/design/visual.py capture <authorized-adb-serial> <private-dir>/01-splash.png`. Repeat for all 14 screens and relevant states. Never capture real chats or wallet data.
+3. Align equivalent regions on identical pixel grids. Record any crop and mask coordinates; do not compare a whole reference board to a device PNG or stretch an image to make it match. Run `python3 scripts/design/visual.py compare approved-aligned.png capture-aligned.png --max-changed 0` to measure exact equality; use a nonzero tolerance only after owner approval. It returns JSON and exits 1 on a failed tolerance, 2 for invalid CLI input or a size mismatch.
+4. Separately measure layout anchors and accessibility gates; attach private native evidence before proposing token changes. Synthetic comparison tests do not count as device evidence. No authorized ADB target was present during baseline preparation.
