@@ -8,3 +8,7 @@
 - This repository is PUBLIC. Audit source, assets, documentation and all reachable Git history before publishing. Exclude credentials, personal information, recovered databases, wallet keys, keystores, recovery archives and sensitive operational details. Never push unaudited history.
 - Preserve original recovery workspaces. No destructive changes, public deployment, real payment activation or license acceptance on another person's behalf.
 - Use bounded agent concurrency, logical commits and explicit blockers. Do not fabricate agent execution or verification.
+
+## Required design reference
+
+Hermes and Codex must read [Design Ready Brief v1.0](docs/design/DESIGN-READY-BRIEF.md) before any UI work. Consult all available owner-supplied boards in docs/design/reference-v1/ after import; if absent, record the blocker. Preserve original recovered assets and reconcile conflicting design variants explicitly. Never treat reference mockups as evidence of verified security or wallet functionality.
