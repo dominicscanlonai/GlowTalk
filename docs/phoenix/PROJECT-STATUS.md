@@ -24,15 +24,13 @@ development checkpoints below build on that history.
 | Service syntax | Micro, Heavy, CLI and dashboard checks passed |
 | Python process lifecycle | 2 passed on Linux, 7 macOS Seatbelt cases skipped |
 | Native fixture | Launcher served trusted loopback HTTPS and cleaned up its disposable state after SIGTERM |
-| Native APK | Gradle 9.3.1 and Temurin 17.0.21.1 archives verified. Gradle reached app configuration and stopped with `SDK location not found`. No APK, signing verification or device run |
+| Native APK | Debug APK built and signature verified on Intel Catalina. See [native build report](NATIVE-ANDROID-REPORT.md). No device run |
 | Visual comparison | All 15 SHA-256 digests matched. Original board 03 mark crop reproduced exactly. Comparison test passed. Source measurements are in [Visual Verification](VISUAL-VERIFICATION.md) |
 | Native visuals and accessibility | Pending for all 14 screens and 13 components. No current screenshot, Pixel 8 Pro run, or rendered accessibility result |
 
 ## Remaining release blockers
 
-- A licensed Android SDK with platform 36, build tools 36.0.0, NDK
-  27.1.12297006, and platform tools. Two authorized Android instances and
-  a Pixel 8 Pro reference configuration are needed for native acceptance.
+- Two authorized Android instances and a Pixel 8 Pro reference configuration remain needed for native acceptance; the Catalina build toolchain is verified.
 - The Android transport module and UI flows require APK/runtime acceptance.
   Restart currently requires sign-in again. Native protected session
   storage, device session revocation, and offline send/retry are open.

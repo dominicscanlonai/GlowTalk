@@ -13,6 +13,8 @@ fresh-clone commands, compiled-client test, Linux and macOS boundaries,
 and licensed Android fixture setup. The [project status](PROJECT-STATUS.md)
 records current results and release blockers.
 
+The [Catalina build report](NATIVE-ANDROID-REPORT.md) records the verified debug APK. It requires Metro at runtime; the ordinary messaging fixture needs its own Micro-origin configuration.
+
 ## Next milestone
 
 Run the debug APK on two authorized Android instances against the disposable
