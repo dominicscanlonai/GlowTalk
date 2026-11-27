@@ -1,18 +1,36 @@
-<p align="center"><img src="docs/design/gallery/historical-splash.png" alt="Original GlowTalk aurora splash, historical device capture" width="190"></p>
-
 <h1 align="center">GlowTalk</h1>
 <p align="center"><strong>Secure. Private. Yours.</strong></p>
-<p align="center">A conversation-first messaging experience · Project Phoenix</p>
+<p align="center">Private communication · Verifiable message states · User-controlled identity<br>React Native · Node.js · SQLite · Stellar research</p>
 
 <p align="center">
   <img alt="Design system v1.0" src="https://img.shields.io/badge/DESIGN%20SYSTEM-v1.0-58D12F?style=for-the-badge&labelColor=0A0A0A">
   <img alt="React Native" src="https://img.shields.io/badge/MOBILE-React%20Native-7CFF4F?style=for-the-badge&labelColor=121212">
   <img alt="Development status" src="https://img.shields.io/badge/STATUS-In%20development-374151?style=for-the-badge&labelColor=0A0A0A">
 </p>
-<p align="center"><a href="#design-authority">Design authority</a> · <a href="#application-experience">Application</a> · <a href="#project-phoenix">Status</a> · <a href="#development">Development</a></p>
+<p align="center"><a href="#design-authority">Design authority</a> · <a href="#product-vision">Product vision</a> · <a href="#application-experience">Application</a> · <a href="#engineering-roadmap">Roadmap</a> · <a href="#project-phoenix">Status</a> · <a href="#development">Development</a></p>
 
 > [!IMPORTANT]
 > Experimental reconstruction. The brand tagline expresses design intent, not a security guarantee. Native Android acceptance, production E2EE and live Stellar operation remain unverified.
+
+## Product vision
+
+GlowTalk brings together everyday messaging, privacy controls, verifiable message states and optional transaction-linked communication concepts in one premium mobile experience. Ordinary messages must work without payment. The long-term objective is to give users meaningful control over their identity, conversations and security settings.
+
+### What GlowTalk is designed to do
+
+| Capability | Product direction | Current position |
+|---|---|---|
+| Accounts | Registration, sign-in, profiles, device/session management | Isolated backend and typed client |
+| Conversations | Direct chats, groups, history, delivery/read indicators, offline sync | Ordinary backend paths tested; native wiring pending |
+| Contacts | Discovery, invitations, acceptance, blocking and reporting | Contact backend tested; live UI pending |
+| Attachments | Authorized file transfer, metadata, integrity and retention | Metadata tested; transfer pending |
+| Secure messaging | Authenticated peer keys, client-held secrets, locked/unlocked/verified message experience | Historical/demo flows; production E2EE unverified |
+| Transaction-bound messages | Optional Stellar-linked state and independently verified reconciliation | Offline Watcher fixtures; live operation unverified |
+| Calls and updates | Voice/video, status, channels and audience controls | Design concepts |
+| Privacy and security | Device management, verification, session revocation, privacy controls | Design concepts and partial backend foundations |
+| Wallet | Future self-custody and Stellar-linked functionality | Design concept; no live payment activation |
+
+[Explore the complete product scope and acceptance gates](docs/product/PRODUCT-SCOPE.md).
 
 ## Design authority
 
@@ -31,7 +49,7 @@ These are reference palette values, not a claim that current code implements the
 
 [Design Ready Brief](docs/design/DESIGN-READY-BRIEF.md) · [Implementation standard](docs/design/IMPLEMENTATION-STANDARD.md) · [Asset inventory](docs/design/ASSET-INVENTORY.md) · [Preservation policy](docs/design/PRESERVATION.md)
 
-The 15 original visual boards await binary import into docs/design/reference-v1/. The historical splash above is a real recovered capture, not a new build. Do not confuse concept artwork with runtime evidence.
+The 15 original visual boards await binary import into docs/design/reference-v1/. No substitute logo is displayed while the exact owner-approved artwork is awaiting import. Do not confuse concept artwork with runtime evidence.
 
 ## Application experience
 
@@ -59,9 +77,39 @@ The 14 screens are the existing design scope, not a feature-completion claim. Or
 | Native Android and two-instance messaging | Unverified |
 | Production E2EE and live Stellar | Unverified |
 
+## Engineering roadmap
+
+| Phase | Objective |
+|---|---|
+| 01 Recovery | Preserve sanitized source and original visual references |
+| 02 Reproducibility | Fresh-clone regression and compiled-client acceptance |
+| 03 Functional app | Authorized direct conversations and real screen integration |
+| 04 Native Android | Licensed toolchain, APK, verified transport and two-instance messaging |
+| 05 Security | Independently reviewed key ownership, peer authentication and secure-message verification |
+| 06 Stellar research | Synthetic test-network reconciliation, no live funds |
+| 07 Release | Privacy, abuse reporting, accessibility, independent review and controlled beta |
+| 08 Expansion | iOS and additional platforms/features following separate review |
+
+## System architecture
+
+```mermaid
+flowchart TD
+    A[React Native app] --> B[Micro API]
+    C[CLI] --> B
+    B --> D[(SQLite)]
+    E[Local dashboard] --> B
+    E --> F[Heavy API]
+    F --> G[Stellar Watcher]
+    G -. future verified integration .-> H[Stellar test network]
+    classDef core fill:#15331c,stroke:#7cff4f,color:#ffffff
+    class A,B,C,D,E,F,G core
+```
+
+Conceptual component map; it does not certify live service connectivity.
+
 ## Development
 
-Hermes and Codex must start with [AGENTS.md](AGENTS.md), [Codex handover](docs/phoenix/CODEX-HANDOVER.md) and the [design implementation standard](docs/design/IMPLEMENTATION-STANDARD.md).
+Hermes and Codex must start with [AGENTS.md](AGENTS.md), [Codex handover](docs/phoenix/CODEX-HANDOVER.md) the [design implementation standard](docs/design/IMPLEMENTATION-STANDARD.md) and [product scope](docs/product/PRODUCT-SCOPE.md).
 
 React Native client: apps/mobile. Node/SQLite Micro: services/micro. Heavy and Watcher: services/heavy. CLI: services/client. Dashboard: apps/dashboard.
 
