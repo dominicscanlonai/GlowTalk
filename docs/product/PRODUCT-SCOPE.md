@@ -1,6 +1,8 @@
-# GlowTalk | Product scope and engineering roadmap
+# GlowTalk | Platform product specification
 
 **Secure. Private. Yours.** is the brand aspiration. This document defines intended product behavior, not a guarantee of current capabilities.
+
+**Current programme: Phase 2 functional engineering · 30 November 2026.** See the [active roadmap](../ROADMAP.md) and [current evidence register](../STATUS.md). Historical delivery gates below remain acceptance requirements, not the sprint order.
 
 ## Product vision
 GlowTalk is a conversation-first mobile messaging platform intended to unite private communication, verifiable message state, user-controlled identity and optional Stellar-linked workflows in one coherent experience. Ordinary communication must be useful without any payment. Security and financial features must earn their labels through independent verification, not visual presentation.
@@ -16,13 +18,13 @@ GlowTalk is a conversation-first mobile messaging platform intended to unite pri
 | Attachments | Metadata and state transitions tested | Upload/download, authorization, integrity, size controls and safe retention |
 | Secure messages | Historical CLI encryption and demonstration UI; server-provided peer keys remain a trust gap | Independently assessed client-held key architecture, authenticated peers, locked/unlocked/verified states, device revocation, replay resistance |
 | Transaction-bound message concepts | Historical Stellar workflow and offline Watcher fixtures | Optional test-network validation of message/payment state, idempotent reconciliation, failure recovery; no live activation until approved |
-| Calls | Design screen | Voice/video, permissions, call history and secure transport assessment |
-| Updates | Design screen | Status, channels, controlled audiences and reporting |
+| Calls | Local native preview; live functionality unverified | Voice/video, permissions, call history and secure transport assessment |
+| Updates | Local native preview | Release, security and activity feeds, detail pages and trusted metadata |
 | Wallet | Design screen with illustrative balances | Future self-custody and Stellar integration subject to security, legal and product review; no real funds in development |
-| Security centre | Design screen | Actual device/session state, security warnings, verification and privacy controls |
-| Settings | Design screen | Privacy, notifications, accessibility, appearance, storage, account lifecycle |
+| Security centre | Local Dashboard / Security composition | Actual device/session state, security warnings, verification and privacy controls |
+| Settings | Local native preview; functional suite assigned | Privacy, notifications, accessibility, appearance, storage, account lifecycle |
 | Operations | Recovered local dashboard and CLI | Authenticated operational health, diagnostics without exposing content or secrets |
-| Platforms | React Native Android source and Metro bundle; no verified native APK | Android first, iOS later, desktop/web subject to separate scope |
+| Platforms | Local standalone Android ARM64 preview demonstrated; current source not yet synchronized | Android first, iOS later, desktop/web subject to separate scope |
 
 ## Fourteen-screen design contract
 1. Splash: original aurora artwork, exact approved lock-in-chat-bubble branding.
@@ -64,9 +66,9 @@ GlowTalk is a conversation-first mobile messaging platform intended to unite pri
 | I | Additional platforms and advanced concepts subject to separate review |
 
 ## Evidence baseline
-Sanitized Wave 003 source published at 41109c5463abb24f5bc0f2dd4880608dd518aa15. Pre-publication Micro regression: 77 checks reported passed; mobile Jest/lint/typecheck reported passed. Earlier integrated baseline: 29 Jest, 9 lifecycle and 5 offline Watcher checks. Fresh-clone verification remains open. Native APK, two-device messaging, production E2EE and live Stellar are not verified.
+Sanitized Wave 003 source published at 41109c5463abb24f5bc0f2dd4880608dd518aa15. Pre-publication Micro regression: 77 checks reported passed; mobile Jest/lint/typecheck reported passed. Earlier integrated baseline: 29 Jest, 9 lifecycle and 5 offline Watcher checks. Fresh-clone verification remains open. A standalone native APK has been demonstrated locally. Current source reproducibility, two-device messaging, production E2EE and live Stellar remain unverified.
 
 ## Brand acceptance
-Use only the exact owner-approved artwork, not a generated approximation, substitute shield or historical splash capture as a logo. The owner-supplied boards differ in mark, font and palette; preserve the original aurora/lock-in-chat-bubble design and request explicit approval of conflicts. Preserve original image bytes, record SHA-256, identify exact approved crop if used, and compare rendered UI against references. Do not claim pixel-perfect fidelity without measured comparison. The PNG import remains outstanding until verified on main.
+Use only the exact owner-approved artwork, not a generated approximation, substitute shield or historical splash capture as a logo. The owner-supplied boards differ in mark, font and palette; preserve the original aurora/lock-in-chat-bubble design and request explicit approval of conflicts. Preserve original image bytes, record SHA-256, identify exact approved crop if used, and compare rendered UI against references. Do not claim pixel-perfect fidelity without measured comparison. Original V1 boards are published; the fourteen individual V2 assets remain local.
 
 See [design brief](../design/DESIGN-READY-BRIEF.md), [implementation standard](../design/IMPLEMENTATION-STANDARD.md) and [Codex handover](../phoenix/CODEX-HANDOVER.md).
