@@ -18,3 +18,7 @@ Read [Implementation Standard v1.0](docs/design/IMPLEMENTATION-STANDARD.md) befo
 ## Product scope and exact brand fidelity
 
 Read [Product Scope](docs/product/PRODUCT-SCOPE.md) before planning features. Use only exact owner-approved logo artwork, never a generated approximation or historical splash as a logo. Preserve original image bytes and record checksums; require measured visual comparisons before claiming pixel-perfect fidelity. If the original boards are absent, do not invent substitute branding. Keep planned and verified features distinct.
+
+## Active phase: Production Visual Engineering V2 (2026-11-30)
+
+Read [V2 design authority and Codex handover](docs/design/production-v2/README.md) first for current visual work. Preserve the owner-approved local animated splash and adaptive launcher; recover their local source before replacing anything. The 14 individual concepts exist but canonical PNG import and checksum verification remain pending. Keep original v1 references, five-tab navigation, responsive native insets and real components. Do not use whole-screen artwork as interactive UI. Preserve release-aligned standalone preview dependencies and keep preview data synthetic. Record local versus published evidence explicitly. No unreviewed source or assets on main; use a dedicated engineering branch. The existing two-instance ordinary messaging acceptance gate remains required for functional integration.
