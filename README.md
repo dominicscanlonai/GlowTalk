@@ -12,7 +12,15 @@
 <p align="center"><a href="#design-authority">Design authority</a> · <a href="#product-vision">Product vision</a> · <a href="#application-experience">Application</a> · <a href="#engineering-roadmap">Roadmap</a> · <a href="#project-phoenix">Status</a> · <a href="#development">Development</a></p>
 
 > [!IMPORTANT]
-> Experimental reconstruction. The brand tagline expresses design intent, not a security guarantee. Native Android acceptance, production E2EE and live Stellar operation remain unverified.
+> Experimental reconstruction. The brand tagline expresses design intent, not a security guarantee. A local standalone Android preview has been demonstrated; full native acceptance, production E2EE and live Stellar operation remain unverified.
+
+## Latest development update — 30 November 2026
+
+**Visual Engineering V2.0 is the active development phase.** The owner approved the local animated aurora splash and adaptive launcher icon. A standalone ARM64 preview was demonstrated on Pixel 8 Pro following a native dependency-variant correction. All 14 individual screen concepts have been generated; canonical image import and native visual implementation remain pending. Codex handover is underway.
+
+[Production V2 design authority, screen inventory and engineering handover](docs/design/production-v2/README.md)
+
+The existing gallery below is the original v1 technical reference. The V2 artwork is not yet published. Local preview source changes and the updated APK have not yet been synchronized to this repository.
 
 ## Product vision
 
@@ -108,7 +116,11 @@ The 14 screens are the existing design scope, not a feature-completion claim. Or
 | Pre-publication Micro regression | 77 checks reported passed |
 | Fresh-clone regression | Outstanding |
 | Compiled mobile client acceptance | Pending |
-| Native Android and two-instance messaging | Unverified |
+| Native Android standalone preview | Locally demonstrated; source sync and reproducibility pending |
+| Two-instance live messaging | Unverified |
+| Animated splash and adaptive launcher | Owner-approved local implementation |
+| V2 individual artwork | 14/14 concepts generated; import and consistency checks pending |
+| Native UI fidelity | Global layout and component correction pending |
 | Production E2EE and live Stellar | Unverified |
 
 ## Engineering roadmap
@@ -143,7 +155,7 @@ Conceptual component map; it does not certify live service connectivity.
 
 ## Development
 
-Hermes and Codex must start with [AGENTS.md](AGENTS.md), [Codex handover](docs/phoenix/CODEX-HANDOVER.md) the [design implementation standard](docs/design/IMPLEMENTATION-STANDARD.md) and [product scope](docs/product/PRODUCT-SCOPE.md).
+Hermes and Codex must start with [AGENTS.md](AGENTS.md), [Production V2 handover](docs/design/production-v2/README.md), [Codex handover](docs/phoenix/CODEX-HANDOVER.md) the [design implementation standard](docs/design/IMPLEMENTATION-STANDARD.md) and [product scope](docs/product/PRODUCT-SCOPE.md).
 
 React Native client: apps/mobile. Node/SQLite Micro: services/micro. Heavy and Watcher: services/heavy. CLI: services/client. Dashboard: apps/dashboard.
 
