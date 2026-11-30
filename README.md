@@ -14,13 +14,27 @@
 > [!IMPORTANT]
 > Experimental reconstruction. The brand tagline expresses design intent, not a security guarantee. A local standalone Android preview has been demonstrated; full native acceptance, production E2EE and live Stellar operation remain unverified.
 
-## Latest development update — 30 November 2026
+## Production V2 | Native development
 
-**Visual Engineering V2.0 is the active development phase.** The owner approved the local animated aurora splash and adaptive launcher icon. A standalone ARM64 preview was demonstrated on Pixel 8 Pro following a native dependency-variant correction. All 14 individual screen concepts have been generated; canonical image import and native visual implementation remain pending. Codex handover is underway.
+<p align="center">
+<img alt="Native composition 12 of 14" src="https://img.shields.io/badge/NATIVE%20COMPOSITION-12%20%2F%2014-7CFF4F?style=for-the-badge&labelColor=0A0A0A">
+<img alt="Pixel 8 Pro local preview" src="https://img.shields.io/badge/ANDROID-Pixel%208%20Pro-58D12F?style=for-the-badge&labelColor=0A0A0A">
+</p>
 
-[Production V2 design authority, screen inventory and engineering handover](docs/design/production-v2/README.md)
+**30 November 2026 · Stage 1 native composition · 85.7% locally reviewed**
 
-The existing gallery below is the original v1 technical reference. The V2 artwork is not yet published. Local preview source changes and the updated APK have not yet been synchronized to this repository.
+| Suite | Initial visual review | Status |
+|---|---:|---|
+| Authentication & launch | 3 / 3 | Splash locked; precision refinement pending |
+| Messaging & security states | 5 / 5 | Chats alignment approved; simulated security sequence |
+| Communication & preferences | 4 / 4 | Contacts, Calls, Updates and Settings inspected |
+| Wallet & Security Center | 0 / 2 | Wallet patch supplied; Security Center next |
+
+**Design milestones:** approved animated splash and adaptive launcher; consistent branded headers; shared native insets and pinned five-tab navigation; red-to-amber-to-green simulated verification sequence.
+
+[Full V2 screen register, design authority and engineering handover](docs/design/production-v2/README.md)
+
+> Local progress is ahead of the public source. The latest manual patches, fourteen V2 artwork files and APK are not synchronized to GitHub. The gallery below remains the original V1 reference, not screenshots of the current build.
 
 ## Product vision
 
@@ -36,9 +50,9 @@ GlowTalk brings together everyday messaging, privacy controls, verifiable messag
 | Attachments | Authorized file transfer, metadata, integrity and retention | Metadata tested; transfer pending |
 | Secure messaging | Authenticated peer keys, client-held secrets, locked/unlocked/verified message experience | Historical/demo flows; production E2EE unverified |
 | Transaction-bound messages | Optional Stellar-linked state and independently verified reconciliation | Offline Watcher fixtures; live operation unverified |
-| Calls and updates | Voice/video, status, channels and audience controls | Design concepts |
+| Calls and updates | Voice/video and release, security and activity feed | Local synthetic UI previews; live functionality pending |
 | Privacy and security | Device management, verification, session revocation, privacy controls | Design concepts and partial backend foundations |
-| Wallet | Future self-custody and Stellar-linked functionality | Design concept; no live payment activation |
+| Wallet | Future self-custody and Stellar-linked functionality | V2 preview patch supplied; no live payment activation |
 
 [Explore the complete product scope and acceptance gates](docs/product/PRODUCT-SCOPE.md).
 
@@ -119,8 +133,8 @@ The 14 screens are the existing design scope, not a feature-completion claim. Or
 | Native Android standalone preview | Locally demonstrated; source sync and reproducibility pending |
 | Two-instance live messaging | Unverified |
 | Animated splash and adaptive launcher | Owner-approved local implementation |
-| V2 individual artwork | 14/14 concepts generated; import and consistency checks pending |
-| Native UI fidelity | Global layout and component correction pending |
+| V2 individual artwork | 14/14 staged locally; public asset import pending |
+| Native UI fidelity | 12/14 initial compositions locally reviewed; Stage 2 precision and final acceptance pending |
 | Production E2EE and live Stellar | Unverified |
 
 ## Engineering roadmap
