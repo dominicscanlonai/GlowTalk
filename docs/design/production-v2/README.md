@@ -8,7 +8,7 @@ Development checkpoint · 30 November 2026 · Native Android visual preview
 
 ## Current position
 
-**12 / 14 screens** have undergone initial native composition and visual review. Wallet V1.1 implementation instructions have been delivered; installation and inspection are pending. Security Center is next.
+**14 / 14 screens** have undergone initial native composition and owner review. Wallet V1.3 was rated 6/10; Dashboard V1.1 (formerly Security Center) was rated 5/10. Both are retained as working visual baselines. The active programme is now [Phase 2 functional engineering](../../ROADMAP.md).
 
 The animated aurora splash and adaptive launcher are owner-approved and protected. Chats V1.3 alignment was explicitly approved after adopting the shared TabScreen container. Updates was positively reviewed. Other screens remain subject to precision refinement.
 
@@ -28,8 +28,8 @@ The animated aurora splash and adaptive launcher are owner-approved and protecte
 | 10 | Calls | V1.1 inspected | Scroll clearance, filter validation |
 | 11 | Updates | V1.1 positively reviewed | Full release card scroll and artwork effects |
 | 12 | Settings | V1.1 inspected | Scroll, navigation and toggle checks |
-| 13 | Wallet | V1.1 patch supplied | Compile, install, inspect; sample data only |
-| 14 | Security Center | Pending refinement | Implement and inspect |
+| 13 | Wallet | V1.3 reviewed, 6/10 | Artwork blending, illumination and layout; sample data only |
+| 14 | Dashboard / Security | V1.1 reviewed, 5/10 | Visual precision and verified data integration |
 
 ## Design authority
 
@@ -92,7 +92,7 @@ The lint exclusions are a temporary Catalina preview workaround. Full Android li
 
 ## Next milestones
 
-1. Finish Wallet native inspection and Security Center composition.
+1. Preserve the completed initial visual baseline; proceed with functional engineering before final visual refinement.
 2. Stage 2: compare every screen against canonical artwork; refine typography, icons, profile imagery, gradients, illumination, scrolling and navigation.
 3. Stage 3: run full regression, native cold starts, keyboard and accessibility checks; verify APK signature and checksum; obtain owner sign-off.
 4. Audit and publish local source and approved assets via a reviewed branch. Never force-push or include credentials, keys, recovered databases, private screenshots or unrelated downloads.
