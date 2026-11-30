@@ -1,178 +1,128 @@
-<p align="center"><img src="docs/design/gallery/lock-chat-board03.png" alt="GlowTalk lock-in-chat-bubble mark from the original Brand DNA board" width="162"></p>
-
-<h1 align="center">GlowTalk</h1>
-<p align="center"><strong>Secure. Private. Yours.</strong></p>
-<p align="center">Private communication · Verifiable message states · User-controlled identity<br>React Native · Node.js · SQLite · Stellar research</p>
+<p align="center"><img src="docs/brand/platform-banner.svg" alt="GlowTalk communications platform — Secure. Private. Yours." width="100%"></p>
 
 <p align="center">
-  <img alt="Design system v1.0" src="https://img.shields.io/badge/DESIGN%20SYSTEM-v1.0-58D12F?style=for-the-badge&labelColor=0A0A0A">
-  <img alt="React Native" src="https://img.shields.io/badge/MOBILE-React%20Native-7CFF4F?style=for-the-badge&labelColor=121212">
-  <img alt="Development status" src="https://img.shields.io/badge/STATUS-In%20development-374151?style=for-the-badge&labelColor=0A0A0A">
-</p>
-<p align="center"><a href="#design-authority">Design authority</a> · <a href="#product-vision">Product vision</a> · <a href="#application-experience">Application</a> · <a href="#engineering-roadmap">Roadmap</a> · <a href="#project-phoenix">Status</a> · <a href="#development">Development</a></p>
-
-> [!IMPORTANT]
-> Experimental reconstruction. The brand tagline expresses design intent, not a security guarantee. A local standalone Android preview has been demonstrated; full native acceptance, production E2EE and live Stellar operation remain unverified.
-
-## Production V2 | Native development
-
-<p align="center">
-<img alt="Native composition 12 of 14" src="https://img.shields.io/badge/NATIVE%20COMPOSITION-12%20%2F%2014-7CFF4F?style=for-the-badge&labelColor=0A0A0A">
-<img alt="Pixel 8 Pro local preview" src="https://img.shields.io/badge/ANDROID-Pixel%208%20Pro-58D12F?style=for-the-badge&labelColor=0A0A0A">
+<img src="https://img.shields.io/badge/ENGINEERING-PHASE%2002-7CFF4F?style=for-the-badge&labelColor=09130D" alt="Phase 2 functional engineering">
+<img src="https://img.shields.io/badge/PLATFORM-ANDROID%20FIRST-7CFF4F?style=for-the-badge&labelColor=09130D" alt="Android first">
+<img src="https://img.shields.io/badge/STATUS-ACTIVE%20DEVELOPMENT-45D9AD?style=for-the-badge&labelColor=09130D" alt="Active development">
 </p>
 
-**30 November 2026 · Stage 1 native composition · 85.7% locally reviewed**
+<p align="center"><a href="#platform">Platform</a> · <a href="#architecture">Architecture</a> · <a href="#engineering-programme">Roadmap</a> · <a href="#development">Development</a> · <a href="#security-and-trust">Security</a></p>
 
-| Suite | Initial visual review | Status |
-|---|---:|---|
-| Authentication & launch | 3 / 3 | Splash locked; precision refinement pending |
-| Messaging & security states | 5 / 5 | Chats alignment approved; simulated security sequence |
-| Communication & preferences | 4 / 4 | Contacts, Calls, Updates and Settings inspected |
-| Wallet & Security Center | 0 / 2 | Wallet patch supplied; Security Center next |
+## Communication, identity and trust
 
-**Design milestones:** approved animated splash and adaptive launcher; consistent branded headers; shared native insets and pinned five-tab navigation; red-to-amber-to-green simulated verification sequence.
+**GlowTalk is a mobile-first communications platform being engineered around everyday conversations, user-controlled identity, privacy preferences and verifiable message states.** Its architecture brings messaging, contacts, groups, calling and account management together with a separate research layer for secure workflows and Stellar reconciliation.
 
-[Full V2 screen register, design authority and engineering handover](docs/design/production-v2/README.md)
+Ordinary communication is designed to work without payment. The product is under active development; its brand promise expresses an objective, not a certified security guarantee.
 
-> Local progress is ahead of the public source. The latest manual patches, fourteen V2 artwork files and APK are not synchronized to GitHub. The gallery below remains the original V1 reference, not screenshots of the current build.
-
-## Product vision
-
-GlowTalk brings together everyday messaging, privacy controls, verifiable message states and optional transaction-linked communication concepts in one premium mobile experience. Ordinary messages must work without payment. The long-term objective is to give users meaningful control over their identity, conversations and security settings.
-
-### What GlowTalk is designed to do
-
-| Capability | Product direction | Current position |
-|---|---|---|
-| Accounts | Registration, sign-in, profiles, device/session management | Isolated backend and typed client |
-| Conversations | Direct chats, groups, history, delivery/read indicators, offline sync | Ordinary backend paths tested; native wiring pending |
-| Contacts | Discovery, invitations, acceptance, blocking and reporting | Contact backend tested; live UI pending |
-| Attachments | Authorized file transfer, metadata, integrity and retention | Metadata tested; transfer pending |
-| Secure messaging | Authenticated peer keys, client-held secrets, locked/unlocked/verified message experience | Historical/demo flows; production E2EE unverified |
-| Transaction-bound messages | Optional Stellar-linked state and independently verified reconciliation | Offline Watcher fixtures; live operation unverified |
-| Calls and updates | Voice/video and release, security and activity feed | Local synthetic UI previews; live functionality pending |
-| Privacy and security | Device management, verification, session revocation, privacy controls | Design concepts and partial backend foundations |
-| Wallet | Future self-custody and Stellar-linked functionality | V2 preview patch supplied; no live payment activation |
-
-[Explore the complete product scope and acceptance gates](docs/product/PRODUCT-SCOPE.md).
-
-## Design authority
-
-<a href="docs/design/reference-v1/14-master-reference-board.png?raw=true"><img src="docs/design/reference-v1/14-master-reference-board.png" alt="GlowTalk master design reference board" width="100%"></a>
-
-[Visual engineering baseline and compliance matrix](docs/design/DESIGN-COMPLIANCE-MATRIX.md)
-
-**The owner-supplied GlowTalk Design Ready Pack v1.0 is the visual direction for all future application work.** Retain the original aurora artwork, lock-in-chat-bubble identity, dark surfaces, deliberate green illumination and compact messaging hierarchy. The existing app is the implementation baseline; reconcile reference variants before changing tokens or assets.
-
-| Visual foundation | Reference |
-|---|---|
-| Primary / trust | ![Primary](https://img.shields.io/badge/Primary-7CFF4F-7CFF4F?style=flat-square&labelColor=121212) |
-| Dark surfaces | ![Background](https://img.shields.io/badge/Background-0A0A0A-0A0A0A?style=flat-square&labelColor=374151) ![Surface](https://img.shields.io/badge/Surface-121212-121212?style=flat-square&labelColor=374151) |
-| Verified / success | ![Verified](https://img.shields.io/badge/Verified-4CFF88-4CFF88?style=flat-square&labelColor=121212) |
-| Locked / danger | ![Locked](https://img.shields.io/badge/Locked-FF4D4D-FF4D4D?style=flat-square&labelColor=121212) |
-| Warning / information | ![Warning](https://img.shields.io/badge/Warning-FFC107-FFC107?style=flat-square&labelColor=121212) ![Info](https://img.shields.io/badge/Info-4DA3FF-4DA3FF?style=flat-square&labelColor=121212) |
-| Wallet concept | ![Wallet](https://img.shields.io/badge/Wallet-00E5A8-00E5A8?style=flat-square&labelColor=121212) |
-
-These are reference palette values, not a claim that current code implements them.
-
-[Design Ready Brief](docs/design/DESIGN-READY-BRIEF.md) · [Implementation standard](docs/design/IMPLEMENTATION-STANDARD.md) · [Asset inventory](docs/design/ASSET-INVENTORY.md) · [Preservation policy](docs/design/PRESERVATION.md)
-
-Select a board for its full-resolution original. These are design references, not runtime evidence.
+## Platform
 
 <table>
-<tr>
-<td align="center" width="33%"><a href="docs/design/reference-v1/01-designer-ready-overview.png?raw=true"><img src="docs/design/reference-v1/01-designer-ready-overview.png" alt="Designer Ready Overview" width="300"><br>01 Designer Ready Overview</a></td>
-<td align="center" width="33%"><a href="docs/design/reference-v1/02-designer-ready-components.png?raw=true"><img src="docs/design/reference-v1/02-designer-ready-components.png" alt="Designer Ready Components" width="300"><br>02 Designer Ready Components</a></td>
-<td align="center" width="33%"><a href="docs/design/reference-v1/03-brand-design-dna.png?raw=true"><img src="docs/design/reference-v1/03-brand-design-dna.png" alt="Brand Design Dna" width="300"><br>03 Brand Design Dna</a></td>
-</tr>
-<tr>
-<td align="center" width="33%"><a href="docs/design/reference-v1/04-system-overview.png?raw=true"><img src="docs/design/reference-v1/04-system-overview.png" alt="System Overview" width="300"><br>04 System Overview</a></td>
-<td align="center" width="33%"><a href="docs/design/reference-v1/05-colour-system.png?raw=true"><img src="docs/design/reference-v1/05-colour-system.png" alt="Colour System" width="300"><br>05 Colour System</a></td>
-<td align="center" width="33%"><a href="docs/design/reference-v1/06-colour-system-alternate.png?raw=true"><img src="docs/design/reference-v1/06-colour-system-alternate.png" alt="Colour System Alternate" width="300"><br>06 Colour System Alternate</a></td>
-</tr>
-<tr>
-<td align="center" width="33%"><a href="docs/design/reference-v1/07-typography-system.png?raw=true"><img src="docs/design/reference-v1/07-typography-system.png" alt="Typography System" width="300"><br>07 Typography System</a></td>
-<td align="center" width="33%"><a href="docs/design/reference-v1/08-layout-system.png?raw=true"><img src="docs/design/reference-v1/08-layout-system.png" alt="Layout System" width="300"><br>08 Layout System</a></td>
-<td align="center" width="33%"><a href="docs/design/reference-v1/09-component-system.png?raw=true"><img src="docs/design/reference-v1/09-component-system.png" alt="Component System" width="300"><br>09 Component System</a></td>
-</tr>
-<tr>
-<td align="center" width="33%"><a href="docs/design/reference-v1/10-iconography-effects.png?raw=true"><img src="docs/design/reference-v1/10-iconography-effects.png" alt="Iconography Effects" width="300"><br>10 Iconography Effects</a></td>
-<td align="center" width="33%"><a href="docs/design/reference-v1/11-messaging-suite.png?raw=true"><img src="docs/design/reference-v1/11-messaging-suite.png" alt="Messaging Suite" width="300"><br>11 Messaging Suite</a></td>
-<td align="center" width="33%"><a href="docs/design/reference-v1/12-trust-finance-suite.png?raw=true"><img src="docs/design/reference-v1/12-trust-finance-suite.png" alt="Trust Finance Suite" width="300"><br>12 Trust Finance Suite</a></td>
-</tr>
-<tr>
-<td align="center" width="33%"><a href="docs/design/reference-v1/13-trust-finance-alternate.png?raw=true"><img src="docs/design/reference-v1/13-trust-finance-alternate.png" alt="Trust Finance Alternate" width="300"><br>13 Trust Finance Alternate</a></td>
-<td align="center" width="33%"><a href="docs/design/reference-v1/14-master-reference-board.png?raw=true"><img src="docs/design/reference-v1/14-master-reference-board.png" alt="Master Reference Board" width="300"><br>14 Master Reference Board</a></td>
-<td align="center" width="33%"><a href="docs/design/reference-v1/15-consolidated-design-authority.png?raw=true"><img src="docs/design/reference-v1/15-consolidated-design-authority.png" alt="Consolidated Design Authority" width="300"><br>15 Consolidated Design Authority</a></td>
-</tr>
+<tr><td width="50%"><h3>01 / Communication</h3>Direct conversations, group messaging, attachments, message history, delivery states, voice and video calling.</td><td width="50%"><h3>02 / Identity</h3>GlowID, profiles, account lifecycle, contact relationships, authorised devices and session management.</td></tr>
+<tr><td><h3>03 / Privacy &amp; trust</h3>Privacy controls, blocked contacts, permission boundaries, secure-message research and evidence-driven verification.</td><td><h3>04 / Application control</h3>Dashboard, notifications, storage and data, localisation, accessibility, appearance and release information.</td></tr>
+<tr><td><h3>05 / Infrastructure</h3>React Native client, Node.js services, SQLite state, CLI and operational diagnostics.</td><td><h3>06 / Ledger research</h3>Optional transaction-linked communication concepts and Stellar observation. Current wallet experience is disconnected and synthetic.</td></tr>
 </table>
 
-## Application experience
+## Current engineering checkpoint
 
-| Messaging suite | Trust & identity suite |
+**30 November 2026 · Phase 2 / Functional engineering**
+
+| Workstream | Current position |
 |---|---|
-| 01 Splash | 09 Contacts |
-| 02 Login | 10 Calls |
-| 03 Register | 11 Updates |
-| 04 Chats | 12 Settings |
-| 05 Conversation | 13 Wallet |
-| 06 Locked message | 14 Security Centre |
-| 07 Unlock flow | |
-| 08 Verified message | |
+| Native application | 14 of 14 primary screen compositions locally reviewed |
+| Android runtime | Standalone ARM64 preview demonstrated on physical hardware |
+| Core services | Recovered Micro, Heavy, Watcher, CLI and dashboard baseline |
+| Regression evidence | Historical isolated Micro: 77 checks reported passed |
+| Functional engineering | Codex assigned preservation, navigation and Settings implementation |
+| Production messaging | Independent two-device native acceptance outstanding |
+| Security | Production E2EE and authenticated peer-key design not independently verified |
+| Release | No production release or live financial operation |
 
-The 14 screens are the existing design scope, not a feature-completion claim. Ordinary messaging comes first; unverified security, calls and wallet experiences remain gated or clearly labelled demonstration content.
+The latest local mobile source and artwork have not yet been synchronized to this public repository. Screen review is not functional acceptance.
 
-## Project Phoenix
+[Full engineering status and evidence boundaries →](docs/STATUS.md)
 
-| Area | Status |
-|---|---|
-| Sanitized Wave 003 source | Published |
-| Pre-publication Micro regression | 77 checks reported passed |
-| Fresh-clone regression | Outstanding |
-| Compiled mobile client acceptance | Pending |
-| Native Android standalone preview | Locally demonstrated; source sync and reproducibility pending |
-| Two-instance live messaging | Unverified |
-| Animated splash and adaptive launcher | Owner-approved local implementation |
-| V2 individual artwork | 14/14 staged locally; public asset import pending |
-| Native UI fidelity | 12/14 initial compositions locally reviewed; Stage 2 precision and final acceptance pending |
-| Production E2EE and live Stellar | Unverified |
-
-## Engineering roadmap
-
-| Phase | Objective |
-|---|---|
-| 01 Recovery | Preserve sanitized source and original visual references |
-| 02 Reproducibility | Fresh-clone regression and compiled-client acceptance |
-| 03 Functional app | Authorized direct conversations and real screen integration |
-| 04 Native Android | Licensed toolchain, APK, verified transport and two-instance messaging |
-| 05 Security | Independently reviewed key ownership, peer authentication and secure-message verification |
-| 06 Stellar research | Synthetic test-network reconciliation, no live funds |
-| 07 Release | Privacy, abuse reporting, accessibility, independent review and controlled beta |
-| 08 Expansion | iOS and additional platforms/features following separate review |
-
-## System architecture
+## Architecture
 
 ```mermaid
-flowchart TD
-    A[React Native app] --> B[Micro API]
-    C[CLI] --> B
+flowchart LR
+    M[Mobile application] --> A[Typed API and session layer]
+    A --> B[Micro API]
     B --> D[(SQLite)]
-    E[Local dashboard] --> B
-    E --> F[Heavy API]
-    F --> G[Stellar Watcher]
-    G -. future verified integration .-> H[Stellar test network]
-    classDef core fill:#15331c,stroke:#7cff4f,color:#ffffff
-    class A,B,C,D,E,F,G core
+    C[CLI] --> B
+    O[Operations dashboard] --> B
+    O --> H[Heavy API]
+    H --> W[Watcher]
+    W -. research boundary .-> S[Stellar]
+    classDef core fill:#10251a,stroke:#7cff4f,color:#ffffff
+    class M,A,B,C,D,O,H,W core
 ```
 
-Conceptual component map; it does not certify live service connectivity.
+Conceptual architecture; individual connections and security properties require verification.
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Client | React Native, TypeScript | Native application, navigation, preferences and API integration |
+| Micro | Node.js, SQLite | Identity, accounts, contacts, conversations and groups |
+| Heavy | Node.js | Secure workflow research and supporting services |
+| Watcher | Node.js, Stellar research | Observation and reconciliation |
+| Engineering | CLI, local dashboard | Diagnostics, verification and development workflows |
+
+[Architecture →](docs/ARCHITECTURE.md) · [API specification →](docs/API-SPEC.md) · [Database schema →](docs/DATABASE-SCHEMA.md)
+
+## Engineering programme
+
+The current priority is functional completeness, not additional visual mockups. Every application control must have a defined destination, data source, permission boundary and acceptance test.
+
+| Sprint | Delivery objective |
+|---|---|
+| 000–001 | Preserve baseline, audit controls, typed navigation and secondary routes |
+| 002 | Persistent Settings, language, privacy, storage, account and device pages |
+| 003 | Authentication and account lifecycle |
+| 004 | Contacts and ordinary messaging; two-client native verification |
+| 005 | Groups and secure-message lifecycle |
+| 006 | Calling and notifications |
+| 007 | Updates, dashboard and service status |
+| 008 | Disconnected wallet interface |
+| 009 | Reliability, accessibility, security and release hardening |
+| 010 | Final visual precision and owner acceptance |
+
+**Immediate assignment:** Sprints 000–002. Completion has not yet been reported.
+
+[Complete functional roadmap →](docs/ROADMAP.md) · [Product scope →](docs/product/PRODUCT-SCOPE.md)
+
+## Security and trust
+
+GlowTalk distinguishes implemented behaviour from proposed capability. The recovered ordinary messaging API is not represented as end-to-end encrypted. Historical secure-message experiments require authenticated peer keys, client-held secrets, threat modelling and independent review before production E2EE claims.
+
+Demonstration identities, verification states and wallet records are synthetic. No live payments or financial activation are authorised in the current programme. Production deployment requires separate review, privacy and abuse-reporting controls, and verified release acceptance.
 
 ## Development
 
-Hermes and Codex must start with [AGENTS.md](AGENTS.md), [Production V2 handover](docs/design/production-v2/README.md), [Codex handover](docs/phoenix/CODEX-HANDOVER.md) the [design implementation standard](docs/design/IMPLEMENTATION-STANDARD.md) and [product scope](docs/product/PRODUCT-SCOPE.md).
+| Repository area | Purpose |
+|---|---|
+| [apps/mobile](apps/mobile) | Native React Native client |
+| [services/micro](services/micro) | Application API and persistence |
+| [services/heavy](services/heavy) | Heavy API and Watcher |
+| [services/client](services/client) | Engineering CLI |
+| [apps/dashboard](apps/dashboard) | Local operational interface |
+| [docs](docs) | Technical documentation and development evidence |
 
-React Native client: apps/mobile. Node/SQLite Micro: services/micro. Heavy and Watcher: services/heavy. CLI: services/client. Dashboard: apps/dashboard.
+Start with [AGENTS.md](AGENTS.md), the [engineering roadmap](docs/ROADMAP.md) and [status register](docs/STATUS.md). Use isolated synthetic fixtures and record actual test results. Preserve local checkpoints and keep secrets, private databases and unrelated assets outside public Git history.
 
-Public repository: publish only audited material. Never commit credentials, private keys, personal data, recovered databases or recovery archives. No production deployment or real payment activation.
+<details>
+<summary>Visual identity and historical development references</summary>
 
-<p align="center"><strong>Designed for trust. Built for privacy. Made for you.</strong></p>
+The original GlowTalk mark, aurora artwork and neon-green identity remain protected. Native design references are maintained separately from functional engineering.
+
+- [Production V2 visual baseline](docs/design/production-v2/README.md)
+- [Original design boards](docs/design/reference-v1/)
+- [Implementation standard](docs/design/IMPLEMENTATION-STANDARD.md)
+- [Project Phoenix recovery handover](docs/phoenix/CODEX-HANDOVER.md)
+
+These references are not runtime evidence.
+
+</details>
+
+---
+
+<p align="center"><strong>GLOWTALK</strong><br>Communication · Identity · Trust<br><sub>Engineering the platform, one verified capability at a time.</sub></p>
